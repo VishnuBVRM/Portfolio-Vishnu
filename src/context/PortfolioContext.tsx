@@ -60,6 +60,7 @@ import {
   saveSkillsToCloud,
   syncEntirePortfolioToCloud,
 } from '../services/portfolioFirestore';
+import { clearDriveSession } from '../services/googleDrive';
 
 interface Toast {
   id: string;
@@ -102,7 +103,8 @@ export type AdminTabType =
   | 'contact'
   | 'profile'
   | 'backgrounds'
-  | 'navbar';
+  | 'navbar'
+  | 'drive';
 
 interface PortfolioContextType {
   // Data
@@ -191,6 +193,7 @@ interface PortfolioContextType {
 
   // System & Data backup
   exportBackup: () => void;
+  getBackupJson: () => string;
   importBackup: (jsonData: string) => boolean;
   resetToDefaults: () => void;
 
@@ -483,6 +486,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
+        clearDriveSession();
         setIsLoggedIn(false);
         setLiveEditMode(false);
         setIsAuthReady(true);
@@ -807,6 +811,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
   };
 
   const logout = async () => {
+    clearDriveSession();
     try {
       await signOut(auth);
     } catch (err) {
@@ -1241,6 +1246,8 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
   };
 
   // Backup and Restore (Admin-only)
+  const getBackupJson = (): string => JSON.stringify(state, null, 2);
+
   const exportBackup = () => {
     if (!isLoggedIn) return;
     try {
@@ -1411,6 +1418,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
         resetAllSectionBackgrounds,
 
         exportBackup,
+        getBackupJson,
         importBackup,
         resetToDefaults,
 

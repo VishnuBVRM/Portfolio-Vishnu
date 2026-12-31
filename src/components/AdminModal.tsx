@@ -4,6 +4,7 @@ import { openDocument } from '../utils/openDocument';
 import { saveDocument, deleteStoredDocument, DOCUMENT_ACCEPT } from '../utils/documentStore';
 import { compressImageFile } from '../utils/imageCompressor';
 import { GithubLinkTab } from './GithubLinkTab';
+import { GoogleDriveTab } from './GoogleDriveTab';
 import { presetBackgrounds, BackgroundPreset } from '../data/initialData';
 import { Project, SkillHighlight, SkillHighlightColor, SkillHighlightIcon, Experience } from '../types';
 import {
@@ -46,7 +47,8 @@ import {
   ArrowUp,
   ArrowDown,
   Check,
-  Image as ImageIcon
+  Image as ImageIcon,
+  HardDrive
 } from 'lucide-react';
 
 export const AdminModal: React.FC = () => {
@@ -768,6 +770,18 @@ export const AdminModal: React.FC = () => {
           >
             <Palette className="w-3.5 h-3.5" />
             <span>Section Backgrounds</span>
+          </button>
+
+          <button
+            onClick={() => setActiveAdminTab('drive')}
+            className={`pb-3 px-3 font-semibold transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
+              activeAdminTab === 'drive'
+                ? 'border-cyan-500 text-cyan-400'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <HardDrive className="w-3.5 h-3.5" />
+            <span>Google Drive</span>
           </button>
         </div>
 
@@ -3218,6 +3232,9 @@ export const AdminModal: React.FC = () => {
               </div>
             );
           })()}
+
+          {/* GOOGLE DRIVE TAB */}
+          {activeAdminTab === 'drive' && <GoogleDriveTab />}
 
         </div>
 

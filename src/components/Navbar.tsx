@@ -25,15 +25,12 @@ export const Navbar: React.FC = () => {
     setIsLoginModalOpen,
     loginWithEmail,
     resetPassword,
-    securitySettings,
     navbarTabs,
     openBackgroundModal
   } = usePortfolio();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [loginEmail, setLoginEmail] = useState(
-    securitySettings?.adminEmail || 'chvishnuvardhan371@gmail.com'
-  );
+  const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
@@ -45,6 +42,7 @@ export const Navbar: React.FC = () => {
     .sort((a, b) => (a.order || 0) - (b.order || 0));
 
   const resetLoginModal = () => {
+    setLoginEmail('');
     setLoginPassword('');
     setAuthError('');
     setShowPassword(false);
@@ -57,7 +55,8 @@ export const Navbar: React.FC = () => {
       setIsAdminModalOpen(true);
     } else {
       setAuthError('');
-      setLoginEmail(securitySettings?.adminEmail || 'chvishnuvardhan371@gmail.com');
+      setLoginEmail('');
+      setLoginPassword('');
       setIsLoginModalOpen(true);
     }
   };
@@ -69,6 +68,7 @@ export const Navbar: React.FC = () => {
     try {
       const res = await loginWithEmail(loginEmail, loginPassword);
       if (res.ok) {
+        setLoginEmail('');
         setLoginPassword('');
         setShowPassword(false);
       } else {
@@ -287,10 +287,11 @@ export const Navbar: React.FC = () => {
                     <input
                       type="email"
                       required
-                      placeholder="chvishnuvardhan371@gmail.com"
+                      placeholder="Enter admin email"
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
-                      autoComplete="email"
+                      autoComplete="off"
+                      autoFocus
                       className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none"
                     />
                   </div>
@@ -319,7 +320,6 @@ export const Navbar: React.FC = () => {
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
                       autoComplete="current-password"
-                      autoFocus
                       className="w-full pl-9 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none"
                     />
                     <button
