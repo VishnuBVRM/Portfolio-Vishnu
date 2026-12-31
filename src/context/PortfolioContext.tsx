@@ -6,7 +6,17 @@ import React, {
   useRef,
   ReactNode,
 } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import {
+  EmailAuthProvider,
+  onAuthStateChanged,
+  reauthenticateWithCredential,
+  signInWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signOut,
+  updatePassword,
+  verifyBeforeUpdateEmail,
+} from 'firebase/auth';
 import {
   Profile,
   Project,
@@ -32,10 +42,11 @@ import {
   defaultNavbarTabs,
   initialSectionBackgrounds,
 } from '../data/initialData';
-import { auth, googleProvider, OWNER_ADMIN_EMAIL } from '../lib/firebase';
+import { auth, OWNER_ADMIN_EMAIL } from '../lib/firebase';
 import {
   checkIsAdminUser,
   deleteSectionBackgroundFromCloud,
+  ensureOwnerAdminRoleDoc,
   fetchAdminMetadataFromCloud,
   fetchPublicPortfolioFromCloud,
   saveAdminMetadataToCloud,
@@ -113,7 +124,19 @@ interface PortfolioContextType {
   userEmail: string;
   liveEditMode: boolean;
   toggleLiveEdit: () => void;
-  loginWithGoogle: () => Promise<boolean>;
+  loginWithEmail: (
+    email: string,
+    password: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  resetPassword: (email: string) => Promise<{ ok: boolean; error?: string }>;
+  changeAdminPassword: (
+    currentPassword: string,
+    newPassword: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  changeAdminEmail: (
+    newEmail: string,
+    currentPassword: string
+  ) => Promise<{ ok: boolean; error?: string }>;
   logout: () => Promise<void>;
   updateAdminSecurity: (email: string, phone?: string) => void;
   syncAllToCloud: () => Promise<boolean>;
@@ -216,6 +239,28 @@ const defaultState: PortfolioState = {
 
 const PortfolioContext = createContext<PortfolioContextType | undefined>(undefined);
 
+const resolveSafeAvatarUrl = (raw?: string): string => {
+  if (!raw || typeof raw !== 'string') return initialProfile.avatarUrl || '';
+  if (
+    raw.includes('Modern_Office_Portrait_with_Dream_Build_Grow_Sign') ||
+    raw.startsWith('/src/') ||
+    raw.startsWith('/@fs/') ||
+    (raw.startsWith('/assets/') && raw !== initialProfile.avatarUrl)
+  ) {
+    return initialProfile.avatarUrl || '';
+  }
+  if (
+    raw.startsWith('data:image/') ||
+    raw.startsWith('https://') ||
+    raw.startsWith('http://') ||
+    raw.startsWith('blob:') ||
+    raw === initialProfile.avatarUrl
+  ) {
+    return raw;
+  }
+  return initialProfile.avatarUrl || '';
+};
+
 const saveLocalCacheSafe = (newState: PortfolioState) => {
   try {
     const cacheableState = {
@@ -282,13 +327,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
                 parsed.profile?.githubUrl && !parsed.profile.githubUrl.includes('vishnuvardhan-dev')
                   ? parsed.profile.githubUrl
                   : initialProfile.githubUrl,
-              avatarUrl:
-                parsed.profile?.avatarUrl &&
-                !parsed.profile.avatarUrl.includes(
-                  'Modern_Office_Portrait_with_Dream_Build_Grow_Sign'
-                )
-                  ? parsed.profile.avatarUrl
-                  : initialProfile.avatarUrl,
+              avatarUrl: resolveSafeAvatarUrl(parsed.profile?.avatarUrl),
               photoLayout:
                 parsed.profile?.avatarUrl &&
                 !parsed.profile.avatarUrl.includes(
@@ -412,7 +451,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
               ? {
                   ...prev.profile,
                   ...cloud.profile,
-                  avatarUrl: cloud.profile.avatarUrl || initialProfile.avatarUrl,
+                  avatarUrl: resolveSafeAvatarUrl(cloud.profile.avatarUrl || prev.profile.avatarUrl),
                 }
               : prev.profile,
             skills: cloud.skills ?? prev.skills,
@@ -575,18 +614,64 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
     }
   };
 
-  // Real Firebase Google Sign-In
-  const loginWithGoogle = async (): Promise<boolean> => {
+  const mapAuthError = (err: unknown): string => {
+    const code =
+      err && typeof err === 'object' && 'code' in err ? String((err as { code: unknown }).code) : '';
+    switch (code) {
+      case 'auth/operation-not-allowed':
+        return 'Email/Password sign-in is not enabled yet in Firebase Console (Authentication → Sign-in method → Email/Password). Please enable it and add your owner user.';
+      case 'auth/invalid-credential':
+      case 'auth/wrong-password':
+      case 'auth/user-not-found':
+        return 'Invalid email or password. Please check your credentials and try again.';
+      case 'auth/invalid-email':
+        return 'Please enter a valid email address.';
+      case 'auth/email-already-in-use':
+        return 'That email address is already registered to another account.';
+      case 'auth/weak-password':
+        return 'Password is too weak. Please use at least 6 characters (8+ recommended).';
+      case 'auth/requires-recent-login':
+        return 'For your security, please enter your current password or sign in again.';
+      case 'auth/too-many-requests':
+        return 'Too many attempts. Please wait a moment and try again.';
+      case 'auth/network-request-failed':
+        return 'Network error. Please check your internet connection.';
+      default:
+        return 'Authentication request failed. Please verify your credentials and try again.';
+    }
+  };
+
+  // Real Firebase Email & Password Sign-In
+  const loginWithEmail = async (
+    email: string,
+    password: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !password) {
+      return { ok: false, error: 'Please enter both your email and password.' };
+    }
+
     try {
-      const cred = await signInWithPopup(auth, googleProvider);
+      const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
+      if (!cred.user.emailVerified) {
+        try {
+          await sendEmailVerification(cred.user);
+        } catch {
+          /* ignore rate limit */
+        }
+        await signOut(auth);
+        const msg =
+          'Email not verified yet. A verification link has been sent to your inbox — please verify and sign in again.';
+        showToast(msg, 'info');
+        return { ok: false, error: msg };
+      }
+
       const isAdmin = await checkIsAdminUser(cred.user);
       if (!isAdmin) {
         await signOut(auth);
-        showToast(
-          `Signed in as ${cred.user.email || 'user'}, but only the verified portfolio owner can edit.`,
-          'error'
-        );
-        return false;
+        const msg = `Signed in as ${cred.user.email || cleanEmail}, but only the verified portfolio owner can edit.`;
+        showToast(msg, 'error');
+        return { ok: false, error: msg };
       }
 
       setIsLoggedIn(true);
@@ -596,12 +681,128 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
       setActiveAdminTab(pendingAdminTabRef.current || 'overview');
       setIsAdminModalOpen(true);
       pendingAdminTabRef.current = 'overview';
-      showToast('Signed in as Admin. Cloud persistence is active!', 'success');
-      return true;
+
+      // Auto-populate cloud data once if Firestore is currently empty
+      void (async () => {
+        try {
+          const cloud = await fetchPublicPortfolioFromCloud();
+          if (!cloud.profile) {
+            setIsSyncingCloud(true);
+            await syncEntirePortfolioToCloud({
+              profile: state.profile,
+              skills: state.skills,
+              skillHighlights: state.skillHighlights,
+              projects: state.projects,
+              experience: state.experience,
+              certifications: state.certifications,
+              education: state.education,
+              navbarTabs: state.navbarTabs,
+              sectionBackgrounds: state.sectionBackgrounds,
+            });
+            await saveAdminMetadataToCloud(
+              cred.user.email || OWNER_ADMIN_EMAIL,
+              state.securitySettings.adminPhone
+            );
+            showToast('Signed in! Initial portfolio data synced to Firestore.', 'success');
+          } else {
+            showToast('Signed in as Admin. Cloud persistence is active!', 'success');
+          }
+        } catch (err) {
+          console.warn('Initial cloud sync check failed:', err);
+          showToast('Signed in as Admin. Click "Sync to Cloud" to update Firestore.', 'info');
+        } finally {
+          setIsSyncingCloud(false);
+        }
+      })();
+      return { ok: true };
     } catch (err) {
-      console.error('Google Sign-In failed:', err);
-      showToast('Sign-in was cancelled or blocked by the browser.', 'error');
-      return false;
+      const msg = mapAuthError(err);
+      showToast(msg, 'error');
+      return { ok: false, error: msg };
+    }
+  };
+
+  const resetPassword = async (email: string): Promise<{ ok: boolean; error?: string }> => {
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      return { ok: false, error: 'Enter your admin email address first.' };
+    }
+    try {
+      await sendPasswordResetEmail(auth, cleanEmail);
+      showToast('Password reset link sent to your email inbox.', 'success');
+      return { ok: true };
+    } catch (err) {
+      const msg = mapAuthError(err);
+      showToast(msg, 'error');
+      return { ok: false, error: msg };
+    }
+  };
+
+  const changeAdminPassword = async (
+    currentPassword: string,
+    newPassword: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    const user = auth.currentUser;
+    if (!isLoggedIn || !user || !user.email) {
+      return { ok: false, error: 'Please sign in as the admin first.' };
+    }
+    if (!currentPassword || !newPassword) {
+      return { ok: false, error: 'Please enter both your current and new password.' };
+    }
+    if (newPassword.length < 6) {
+      return { ok: false, error: 'New password must be at least 6 characters long.' };
+    }
+    if (currentPassword === newPassword) {
+      return { ok: false, error: 'New password must be different from your current password.' };
+    }
+    try {
+      const credential = EmailAuthProvider.credential(user.email, currentPassword);
+      await reauthenticateWithCredential(user, credential);
+      await updatePassword(user, newPassword);
+      showToast('Admin password updated in Firebase Authentication!', 'success');
+      return { ok: true };
+    } catch (err) {
+      const msg = mapAuthError(err);
+      showToast(msg, 'error');
+      return { ok: false, error: msg };
+    }
+  };
+
+  const changeAdminEmail = async (
+    newEmail: string,
+    currentPassword: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    const user = auth.currentUser;
+    if (!isLoggedIn || !user || !user.email) {
+      return { ok: false, error: 'Please sign in as the admin first.' };
+    }
+    const cleanNewEmail = newEmail.trim();
+    if (!cleanNewEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanNewEmail)) {
+      return { ok: false, error: 'Please enter a valid new email address.' };
+    }
+    if (!currentPassword) {
+      return { ok: false, error: 'Please enter your current password to confirm this change.' };
+    }
+    if (cleanNewEmail.toLowerCase() === user.email.toLowerCase()) {
+      return { ok: false, error: 'The new email address is the same as your current email.' };
+    }
+    try {
+      const credential = EmailAuthProvider.credential(user.email, currentPassword);
+      await reauthenticateWithCredential(user, credential);
+      // Persist UID-based admin role before email switches so Firestore write access is retained
+      try {
+        await ensureOwnerAdminRoleDoc(user, cleanNewEmail);
+      } catch (roleErr) {
+        console.warn('Could not persist UID admin role doc before email change:', roleErr);
+      }
+      await verifyBeforeUpdateEmail(user, cleanNewEmail);
+      const msg = `Verification link sent to ${cleanNewEmail}. Click it to complete the email change, then sign in with your new email.`;
+      showToast(msg, 'success');
+      return { ok: true };
+    } catch (err) {
+      const msg = mapAuthError(err);
+      showToast(msg, 'error');
+      return { ok: false, error: msg };
     }
   };
 
@@ -1161,7 +1362,10 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
         userEmail,
         liveEditMode,
         toggleLiveEdit,
-        loginWithGoogle,
+        loginWithEmail,
+        resetPassword,
+        changeAdminPassword,
+        changeAdminEmail,
         logout,
         updateAdminSecurity,
         syncAllToCloud,

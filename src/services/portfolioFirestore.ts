@@ -1,10 +1,6 @@
 import {
-  collection,
   doc,
   getDoc,
-  getDocs,
-  limit,
-  query,
   serverTimestamp,
   setDoc,
   writeBatch,
@@ -83,8 +79,13 @@ const sanitizeProfilePayload = (profile: Profile) => {
     : 'actively_interviewing';
 
   const rawAvatar = typeof profile.avatarUrl === 'string' ? profile.avatarUrl : '';
+  const isEphemeralLocalPath =
+    rawAvatar.startsWith('/src/') ||
+    rawAvatar.startsWith('/assets/') ||
+    rawAvatar.startsWith('/@fs/') ||
+    rawAvatar.includes('Modern_Office_Portrait_with_Dream_Build_Grow_Sign');
   const safeAvatar =
-    rawAvatar.startsWith('/src/') || rawAvatar.length > MAX_AVATAR_CHARS ? '' : rawAvatar;
+    isEphemeralLocalPath || rawAvatar.length > MAX_AVATAR_CHARS ? '' : rawAvatar;
 
   const photoLayout = ['top-to-bottom', 'card', 'background'].includes(profile.photoLayout || '')
     ? profile.photoLayout
@@ -160,6 +161,31 @@ export const checkIsAdminUser = async (user: User | null): Promise<boolean> => {
   }
 };
 
+export const ensureOwnerAdminRoleDoc = async (user: User, targetEmail?: string): Promise<void> => {
+  if (!user.emailVerified) return;
+  if (user.email?.toLowerCase() !== OWNER_ADMIN_EMAIL.toLowerCase()) return;
+  const path = `admins/${user.uid}`;
+  try {
+    const ref = doc(db, 'admins', user.uid);
+    await setDoc(ref, {
+      email: clampStr(targetEmail || user.email || OWNER_ADMIN_EMAIL, 200),
+      grantedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+};
+
+const DEFAULT_SECTION_IDS = [
+  'overview',
+  'skills',
+  'projects',
+  'experience',
+  'certifications',
+  'education',
+  'contact',
+];
+
 export const fetchPublicPortfolioFromCloud = async (): Promise<CloudPortfolioData> => {
   const result: CloudPortfolioData = {};
 
@@ -171,7 +197,6 @@ export const fetchPublicPortfolioFromCloud = async (): Promise<CloudPortfolioDat
     certificationsSnap,
     educationSnap,
     navbarSnap,
-    bgSnap,
   ] = await Promise.all([
     getDoc(doc(db, 'portfolio', 'profile')).catch((e) =>
       handleFirestoreError(e, OperationType.GET, 'portfolio/profile')
@@ -193,9 +218,6 @@ export const fetchPublicPortfolioFromCloud = async (): Promise<CloudPortfolioDat
     ),
     getDoc(doc(db, 'portfolio', 'navbar')).catch((e) =>
       handleFirestoreError(e, OperationType.GET, 'portfolio/navbar')
-    ),
-    getDocs(query(collection(db, 'section_backgrounds'), limit(30))).catch((e) =>
-      handleFirestoreError(e, OperationType.LIST, 'section_backgrounds')
     ),
   ]);
 
@@ -225,24 +247,44 @@ export const fetchPublicPortfolioFromCloud = async (): Promise<CloudPortfolioDat
     const data = educationSnap.data() as { items?: Education[] };
     if (Array.isArray(data.items)) result.education = data.items;
   }
+
+  const sectionIds = new Set<string>(DEFAULT_SECTION_IDS);
   if (navbarSnap.exists()) {
     const data = navbarSnap.data() as { tabs?: NavbarTab[] };
-    if (Array.isArray(data.tabs)) result.navbarTabs = data.tabs;
+    if (Array.isArray(data.tabs)) {
+      result.navbarTabs = data.tabs;
+      for (const tab of data.tabs) {
+        if (tab?.id && typeof tab.id === 'string') {
+          sectionIds.add(sanitizeId(tab.id));
+        }
+      }
+    }
   }
-  if (!bgSnap.empty) {
-    const map: SectionBackgroundMap = {};
-    bgSnap.forEach((d) => {
-      const data = d.data() as Record<string, unknown>;
-      const id = typeof data.sectionId === 'string' ? data.sectionId : d.id;
-      map[id] = {
-        imageUrl: typeof data.imageUrl === 'string' ? data.imageUrl : '',
-        overlayOpacity: typeof data.overlayOpacity === 'number' ? data.overlayOpacity : 85,
-        blur: typeof data.blur === 'number' ? data.blur : 0,
-        repeat: (data.repeat as SectionBackground['repeat']) || 'no-repeat',
-        size: (data.size as SectionBackground['size']) || 'cover',
-        position: typeof data.position === 'string' ? data.position : 'center',
-      };
-    });
+
+  const ids = Array.from(sectionIds).slice(0, 20);
+  const bgSnaps = await Promise.all(
+    ids.map((id) =>
+      getDoc(doc(db, 'section_backgrounds', id)).catch((e) =>
+        handleFirestoreError(e, OperationType.GET, `section_backgrounds/${id}`)
+      )
+    )
+  );
+
+  const map: SectionBackgroundMap = {};
+  bgSnaps.forEach((snap) => {
+    if (!snap.exists()) return;
+    const data = snap.data() as Record<string, unknown>;
+    const id = typeof data.sectionId === 'string' ? data.sectionId : snap.id;
+    map[id] = {
+      imageUrl: typeof data.imageUrl === 'string' ? data.imageUrl : '',
+      overlayOpacity: typeof data.overlayOpacity === 'number' ? data.overlayOpacity : 85,
+      blur: typeof data.blur === 'number' ? data.blur : 0,
+      repeat: (data.repeat as SectionBackground['repeat']) || 'no-repeat',
+      size: (data.size as SectionBackground['size']) || 'cover',
+      position: typeof data.position === 'string' ? data.position : 'center',
+    };
+  });
+  if (Object.keys(map).length > 0) {
     result.sectionBackgrounds = map;
   }
 

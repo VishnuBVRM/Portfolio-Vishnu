@@ -5,7 +5,7 @@ import { saveDocument, deleteStoredDocument, DOCUMENT_ACCEPT } from '../utils/do
 import { compressImageFile } from '../utils/imageCompressor';
 import { GithubLinkTab } from './GithubLinkTab';
 import { presetBackgrounds, BackgroundPreset } from '../data/initialData';
-import { Project, Skill, SkillHighlight, SkillHighlightColor, SkillHighlightIcon, Experience } from '../types';
+import { Project, SkillHighlight, SkillHighlightColor, SkillHighlightIcon, Experience } from '../types';
 import {
   X,
   LayoutDashboard,
@@ -62,10 +62,6 @@ export const AdminModal: React.FC = () => {
     addProject,
     updateProject,
     deleteProject,
-    skills,
-    addSkill,
-    updateSkill,
-    deleteSkill,
     skillHighlights,
     addSkillHighlight,
     updateSkillHighlight,
@@ -102,13 +98,105 @@ export const AdminModal: React.FC = () => {
     showToast,
     securitySettings,
     updateAdminSecurity,
+    userEmail,
+    changeAdminEmail,
+    changeAdminPassword,
+    resetPassword,
     syncAllToCloud,
     isSyncingCloud
   } = usePortfolio();
 
-  // Security contact state (auth is enforced via Firebase Google Sign-In)
+  // Security panel state (auth is enforced via Firebase Email & Password Auth)
+  const [securitySubTab, setSecuritySubTab] = useState<'contact' | 'credentials'>('contact');
   const [adminEmailInput, setAdminEmailInput] = useState(securitySettings?.adminEmail || 'chvishnuvardhan371@gmail.com');
   const [adminPhoneInput, setAdminPhoneInput] = useState(securitySettings?.adminPhone || '+91 9290105665');
+
+  // Change Admin Email state (Firebase Auth verifyBeforeUpdateEmail)
+  const [newAdminEmail, setNewAdminEmail] = useState('');
+  const [emailCurrentPassword, setEmailCurrentPassword] = useState('');
+  const [showEmailCurrentPassword, setShowEmailCurrentPassword] = useState(false);
+  const [emailUpdateError, setEmailUpdateError] = useState('');
+  const [emailUpdateSuccess, setEmailUpdateSuccess] = useState('');
+  const [isUpdatingEmail, setIsUpdatingEmail] = useState(false);
+
+  // Change Admin Password state (Firebase Auth updatePassword)
+  const [pwdCurrentPassword, setPwdCurrentPassword] = useState('');
+  const [newAdminPassword, setNewAdminPassword] = useState('');
+  const [confirmNewAdminPassword, setConfirmNewAdminPassword] = useState('');
+  const [showPwdCurrent, setShowPwdCurrent] = useState(false);
+  const [showPwdNew, setShowPwdNew] = useState(false);
+  const [showPwdConfirm, setShowPwdConfirm] = useState(false);
+  const [pwdUpdateError, setPwdUpdateError] = useState('');
+  const [pwdUpdateSuccess, setPwdUpdateSuccess] = useState('');
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
+  const [isSendingReset, setIsSendingReset] = useState(false);
+
+  const handleChangeAdminEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEmailUpdateError('');
+    setEmailUpdateSuccess('');
+    setIsUpdatingEmail(true);
+    try {
+      const targetEmail = newAdminEmail.trim();
+      const res = await changeAdminEmail(targetEmail, emailCurrentPassword);
+      if (res.ok) {
+        setEmailUpdateSuccess(
+          `Verification link sent to ${targetEmail}. Open that email to complete the switch, then sign in with your new email.`
+        );
+        setAdminEmailInput(targetEmail);
+        setNewAdminEmail('');
+        setEmailCurrentPassword('');
+        setShowEmailCurrentPassword(false);
+      } else {
+        setEmailUpdateError(res.error || 'Could not update admin email.');
+      }
+    } finally {
+      setIsUpdatingEmail(false);
+    }
+  };
+
+  const handleChangeAdminPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwdUpdateError('');
+    setPwdUpdateSuccess('');
+    if (newAdminPassword !== confirmNewAdminPassword) {
+      setPwdUpdateError('New password and confirm password do not match.');
+      return;
+    }
+    setIsUpdatingPassword(true);
+    try {
+      const res = await changeAdminPassword(pwdCurrentPassword, newAdminPassword);
+      if (res.ok) {
+        setPwdUpdateSuccess('Your admin password has been updated in Firebase Authentication.');
+        setPwdCurrentPassword('');
+        setNewAdminPassword('');
+        setConfirmNewAdminPassword('');
+        setShowPwdCurrent(false);
+        setShowPwdNew(false);
+        setShowPwdConfirm(false);
+      } else {
+        setPwdUpdateError(res.error || 'Could not update admin password.');
+      }
+    } finally {
+      setIsUpdatingPassword(false);
+    }
+  };
+
+  const handleSendPasswordReset = async () => {
+    setPwdUpdateError('');
+    setPwdUpdateSuccess('');
+    setIsSendingReset(true);
+    try {
+      const res = await resetPassword(userEmail || adminEmailInput);
+      if (res.ok) {
+        setPwdUpdateSuccess(`Password reset link sent to ${userEmail || adminEmailInput}.`);
+      } else {
+        setPwdUpdateError(res.error || 'Could not send password reset email.');
+      }
+    } finally {
+      setIsSendingReset(false);
+    }
+  };
 
   // Project editing state
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
@@ -230,11 +318,6 @@ export const AdminModal: React.FC = () => {
   };
 
   const [isCreatingProject, setIsCreatingProject] = useState(false);
-
-  // Skill editing state
-  const [editingSkillId, setEditingSkillId] = useState<string | null>(null);
-  const [skillForm, setSkillForm] = useState<Partial<Skill>>({});
-  const [isCreatingSkill, setIsCreatingSkill] = useState(false);
 
   // Skill highlight card editing state
   const [editingHighlightId, setEditingHighlightId] = useState<string | null>(null);
@@ -381,37 +464,6 @@ export const AdminModal: React.FC = () => {
     } else if (editingProjectId) {
       updateProject(editingProjectId, projectForm);
       setEditingProjectId(null);
-    }
-  };
-
-  // Handlers for Skill
-  const startEditSkill = (skill: Skill) => {
-    setEditingSkillId(skill.id);
-    setSkillForm({ id: skill.id, name: skill.name, category: skill.category });
-    setIsCreatingSkill(false);
-  };
-
-  const startCreateSkill = () => {
-    setIsCreatingSkill(true);
-    setEditingSkillId(null);
-    setSkillForm({
-      name: '',
-      category: '',
-    });
-  };
-
-  const saveSkillForm = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned: Partial<Skill> = {
-      name: (skillForm.name || '').trim(),
-      category: (skillForm.category || '').trim() || 'other',
-    };
-    if (isCreatingSkill) {
-      addSkill(cleaned as Omit<Skill, 'id'>);
-      setIsCreatingSkill(false);
-    } else if (editingSkillId) {
-      updateSkill(editingSkillId, cleaned);
-      setEditingSkillId(null);
     }
   };
 
@@ -631,7 +683,7 @@ export const AdminModal: React.FC = () => {
             }`}
           >
             <Cpu className="w-3.5 h-3.5" />
-            <span>Skills Matrix ({skills.length})</span>
+            <span>Skills ({skillHighlights.length})</span>
           </button>
 
           <button
@@ -733,9 +785,9 @@ export const AdminModal: React.FC = () => {
                 </div>
 
                 <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
-                  <div className="text-xs text-slate-400 font-mono">CORE SKILLS RECORDED</div>
-                  <div className="text-2xl font-bold text-white mt-1 font-mono">{skills.length}</div>
-                  <div className="text-[11px] text-cyan-400 mt-1">Full-stack & MySQL Enterprise</div>
+                  <div className="text-xs text-slate-400 font-mono">SKILL HIGHLIGHT CARDS</div>
+                  <div className="text-2xl font-bold text-white mt-1 font-mono">{skillHighlights.length}</div>
+                  <div className="text-[11px] text-cyan-400 mt-1">Featured Skills Dashboard Cards</div>
                 </div>
 
                 <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
@@ -764,21 +816,6 @@ export const AdminModal: React.FC = () => {
                     </div>
                     <div className="text-[11px] text-slate-400 mt-0.5">
                       Showcase a new service or architecture
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setActiveAdminTab('skills');
-                      startCreateSkill();
-                    }}
-                    className="p-3.5 rounded-xl bg-slate-900 hover:bg-slate-850 border border-slate-800 text-left transition group"
-                  >
-                    <div className="font-semibold text-xs text-white group-hover:text-indigo-300">
-                      + Register New Skill
-                    </div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
-                      Add skill names and categories
                     </div>
                   </button>
 
@@ -1100,7 +1137,7 @@ export const AdminModal: React.FC = () => {
           {activeAdminTab === 'skills' && (
             <div className="space-y-6">
               {/* Skill Highlight Cards Manager (Admin Only) */}
-              <div className="space-y-4 pb-6 border-b border-slate-800">
+              <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <h4 className="text-base font-bold text-white font-mono">Skills Dashboard Highlight Cards</h4>
@@ -1290,135 +1327,6 @@ export const AdminModal: React.FC = () => {
                     </div>
                   ))}
                 </div>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4 className="text-base font-bold text-white font-mono">Skills & Technology Matrix</h4>
-                  <p className="text-xs text-slate-400">Manage skill names and categories</p>
-                </div>
-
-                {!isCreatingSkill && !editingSkillId && (
-                  <button
-                    onClick={startCreateSkill}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Add Skill</span>
-                  </button>
-                )}
-              </div>
-
-              {/* Skill Edit Form */}
-              {(isCreatingSkill || editingSkillId) && (
-                <form onSubmit={saveSkillForm} className="p-5 rounded-2xl bg-slate-950 border border-indigo-500/40 space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                    <h5 className="text-sm font-bold text-indigo-300 font-mono">
-                      {isCreatingSkill ? 'Add New Skill' : `Edit: ${skillForm.name}`}
-                    </h5>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsCreatingSkill(false);
-                        setEditingSkillId(null);
-                      }}
-                      className="text-xs text-slate-400 hover:text-white"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">Skill Name</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. Spring Security 6"
-                        value={skillForm.name || ''}
-                        onChange={(e) => setSkillForm({ ...skillForm, name: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">Category</label>
-                      <input
-                        type="text"
-                        required
-                        list="skill-category-options"
-                        placeholder="Type a category (e.g. networking, backend)"
-                        value={skillForm.category || ''}
-                        onChange={(e) => setSkillForm({ ...skillForm, category: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
-                      />
-                      <datalist id="skill-category-options">
-                        <option value="backend" />
-                        <option value="frontend" />
-                        <option value="database" />
-                        <option value="networking" />
-                        <option value="cloud_devops" />
-                        {Array.from(new Set(skills.map((sk) => sk.category).filter(Boolean))).map((c) => (
-                          <option key={c} value={c} />
-                        ))}
-                      </datalist>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-end gap-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsCreatingSkill(false);
-                        setEditingSkillId(null);
-                      }}
-                      className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5"
-                    >
-                      <Save className="w-3.5 h-3.5" />
-                      <span>Save Skill</span>
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              {/* Skills Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {skills.map((s) => (
-                  <div
-                    key={s.id}
-                    className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-white text-xs">{s.name}</span>
-                      </div>
-                      <div className="text-[11px] text-slate-400 capitalize">{s.category.replace('_', ' ')}</div>
-                    </div>
-
-                    <div className="flex items-center gap-1">
-                      <button
-                        onClick={() => startEditSkill(s)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900"
-                        title="Edit Skill"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => deleteSkill(s.id)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-900"
-                        title="Delete Skill"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
               </div>
             </div>
           )}
@@ -2402,68 +2310,300 @@ export const AdminModal: React.FC = () => {
                 </div>
               </form>
 
-              {/* Admin Security & Database Passkey Section */}
+              {/* Admin Security & Firebase Connection Section */}
               <div className="p-5 rounded-2xl bg-slate-950 border border-indigo-500/30 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
                   <div>
                     <h5 className="text-sm font-bold text-white font-mono flex items-center gap-2">
                       <Lock className="w-4 h-4 text-emerald-400" />
-                      <span>Admin Security & Passkey Management</span>
+                      <span>Admin Security &amp; Firebase Firestore</span>
                     </h5>
                     <p className="text-xs text-slate-400 mt-0.5">
-                      Credentials configured and verified in persistent database
+                      Manage contact details or change your admin email and password securely via Firebase Auth.
                     </p>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    <span>Database Saved</span>
-                  </span>
+
+                  {/* Internal Tabs */}
+                  <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-900 border border-slate-800">
+                    <button
+                      type="button"
+                      onClick={() => setSecuritySubTab('contact')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
+                        securitySubTab === 'contact'
+                          ? 'bg-indigo-600 text-white shadow-sm'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      <Mail className="w-3.5 h-3.5" />
+                      <span>Contact Settings</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSecuritySubTab('credentials')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
+                        securitySubTab === 'credentials'
+                          ? 'bg-emerald-600 text-slate-950 font-bold shadow-sm'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      <Key className="w-3.5 h-3.5" />
+                      <span>Password &amp; Email</span>
+                    </button>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      Admin Email (Google Auth)
-                    </label>
-                    <div className="relative">
-                      <input
-                        type="email"
-                        value={adminEmailInput}
-                        onChange={(e) => setAdminEmailInput(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs font-mono"
-                      />
-                    </div>
-                  </div>
+                {securitySubTab === 'contact' && (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-300 mb-1">
+                          Admin Email (Firebase Auth)
+                        </label>
+                        <div className="relative">
+                          <input
+                            type="email"
+                            value={adminEmailInput}
+                            onChange={(e) => setAdminEmailInput(e.target.value)}
+                            className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs font-mono"
+                          />
+                        </div>
+                      </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      Mobile Number
-                    </label>
-                    <div className="relative">
-                      <input
-                        type="text"
-                        value={adminPhoneInput}
-                        onChange={(e) => setAdminPhoneInput(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-cyan-300 text-xs font-mono"
-                      />
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-300 mb-1">
+                          Mobile Number
+                        </label>
+                        <div className="relative">
+                          <input
+                            type="text"
+                            value={adminPhoneInput}
+                            onChange={(e) => setAdminPhoneInput(e.target.value)}
+                            className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-cyan-300 text-xs font-mono"
+                          />
+                        </div>
+                      </div>
                     </div>
+                    <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <span>Protected by Firebase Email &amp; Password Auth and Firestore Security Rules</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          updateAdminSecurity(adminEmailInput, adminPhoneInput);
+                        }}
+                        className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs transition shadow-sm"
+                      >
+                        Save Contact Settings
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {securitySubTab === 'credentials' && (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    {/* Change Admin Email Form */}
+                    <form
+                      onSubmit={(e) => void handleChangeAdminEmail(e)}
+                      className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3"
+                    >
+                      <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                        <h6 className="text-xs font-bold text-white font-mono flex items-center gap-1.5">
+                          <Mail className="w-3.5 h-3.5 text-cyan-400" />
+                          <span>Change Admin Email</span>
+                        </h6>
+                      </div>
+
+                      <div className="text-[11px] text-slate-400">
+                        Current email:{' '}
+                        <span className="text-cyan-300 font-mono">{userEmail || adminEmailInput}</span>
+                      </div>
+
+                      {emailUpdateError && (
+                        <div className="p-2.5 rounded-lg bg-rose-950/60 border border-rose-500/40 text-rose-200 text-[11px]">
+                          {emailUpdateError}
+                        </div>
+                      )}
+                      {emailUpdateSuccess && (
+                        <div className="p-2.5 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 text-[11px]">
+                          {emailUpdateSuccess}
+                        </div>
+                      )}
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                          New Admin Email
+                        </label>
+                        <input
+                          type="email"
+                          required
+                          autoComplete="email"
+                          placeholder="new-email@example.com"
+                          value={newAdminEmail}
+                          onChange={(e) => setNewAdminEmail(e.target.value)}
+                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs font-mono focus:border-cyan-500 focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                          Current Password
+                        </label>
+                        <div className="relative">
+                          <input
+                            type={showEmailCurrentPassword ? 'text' : 'password'}
+                            required
+                            autoComplete="current-password"
+                            placeholder="Verify current password"
+                            value={emailCurrentPassword}
+                            onChange={(e) => setEmailCurrentPassword(e.target.value)}
+                            className="w-full px-3 pr-9 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-cyan-500 focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowEmailCurrentPassword((p) => !p)}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                            aria-label={showEmailCurrentPassword ? 'Hide password' : 'Show password'}
+                          >
+                            {showEmailCurrentPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <p className="text-[11px] text-slate-400 leading-relaxed">
+                        Firebase sends a verification link to the new address. Your current email stays active until you confirm it.
+                      </p>
+
+                      <button
+                        type="submit"
+                        disabled={isUpdatingEmail}
+                        className="w-full px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-60 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-1.5"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        <span>{isUpdatingEmail ? 'Sending Verification…' : 'Update Admin Email'}</span>
+                      </button>
+                    </form>
+
+                    {/* Change Admin Password Form */}
+                    <form
+                      onSubmit={(e) => void handleChangeAdminPassword(e)}
+                      className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3"
+                    >
+                      <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                        <h6 className="text-xs font-bold text-white font-mono flex items-center gap-1.5">
+                          <Key className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>Change Admin Password</span>
+                        </h6>
+                        <button
+                          type="button"
+                          disabled={isSendingReset}
+                          onClick={() => void handleSendPasswordReset()}
+                          className="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 disabled:opacity-60"
+                        >
+                          {isSendingReset ? 'Sending…' : 'Send reset email'}
+                        </button>
+                      </div>
+
+                      {pwdUpdateError && (
+                        <div className="p-2.5 rounded-lg bg-rose-950/60 border border-rose-500/40 text-rose-200 text-[11px]">
+                          {pwdUpdateError}
+                        </div>
+                      )}
+                      {pwdUpdateSuccess && (
+                        <div className="p-2.5 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 text-[11px]">
+                          {pwdUpdateSuccess}
+                        </div>
+                      )}
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                          Current Password
+                        </label>
+                        <div className="relative">
+                          <input
+                            type={showPwdCurrent ? 'text' : 'password'}
+                            required
+                            autoComplete="current-password"
+                            placeholder="Enter current password"
+                            value={pwdCurrentPassword}
+                            onChange={(e) => setPwdCurrentPassword(e.target.value)}
+                            className="w-full px-3 pr-9 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPwdCurrent((p) => !p)}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                            aria-label={showPwdCurrent ? 'Hide current password' : 'Show current password'}
+                          >
+                            {showPwdCurrent ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                          New Password
+                        </label>
+                        <div className="relative">
+                          <input
+                            type={showPwdNew ? 'text' : 'password'}
+                            required
+                            minLength={6}
+                            autoComplete="new-password"
+                            placeholder="Minimum 6 characters (8+ recommended)"
+                            value={newAdminPassword}
+                            onChange={(e) => setNewAdminPassword(e.target.value)}
+                            className="w-full px-3 pr-9 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPwdNew((p) => !p)}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                            aria-label={showPwdNew ? 'Hide new password' : 'Show new password'}
+                          >
+                            {showPwdNew ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                          Confirm New Password
+                        </label>
+                        <div className="relative">
+                          <input
+                            type={showPwdConfirm ? 'text' : 'password'}
+                            required
+                            minLength={6}
+                            autoComplete="new-password"
+                            placeholder="Re-enter new password"
+                            value={confirmNewAdminPassword}
+                            onChange={(e) => setConfirmNewAdminPassword(e.target.value)}
+                            className="w-full px-3 pr-9 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPwdConfirm((p) => !p)}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                            aria-label={showPwdConfirm ? 'Hide confirm password' : 'Show confirm password'}
+                          >
+                            {showPwdConfirm ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={isUpdatingPassword}
+                        className="w-full px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-1.5"
+                      >
+                        <Lock className="w-3.5 h-3.5" />
+                        <span>{isUpdatingPassword ? 'Updating Password…' : 'Update Admin Password'}</span>
+                      </button>
+                    </form>
                   </div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>Protected by Firebase Google Sign-In &amp; Firestore Security Rules</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      updateAdminSecurity(adminEmailInput, adminPhoneInput);
-                    }}
-                    className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs transition shadow-sm"
-                  >
-                    Save Contact Settings
-                  </button>
-                </div>
+                )}
               </div>
 
               {/* Data Portability & Reset Section */}
@@ -2864,7 +3004,7 @@ export const AdminModal: React.FC = () => {
                         <div
                           className="absolute inset-0 bg-cover bg-center transition-all duration-300"
                           style={{
-                            backgroundImage: `url(${currentBg.imageUrl})`,
+                            backgroundImage: `url("${currentBg.imageUrl}")`,
                             filter: currentBg.blur ? `blur(${currentBg.blur}px)` : undefined,
                             transform: currentBg.blur ? 'scale(1.05)' : undefined
                           }}

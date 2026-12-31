@@ -49,7 +49,7 @@ export const ResumeSection: React.FC = () => {
           <div
             className="absolute inset-0 -z-20 bg-no-repeat transition-all duration-700"
             style={{
-              backgroundImage: `url(${activeBgImage})`,
+              backgroundImage: `url("${activeBgImage}")`,
               backgroundSize: bgConfig.size || 'cover',
               backgroundPosition: bgConfig.position || 'center',
               filter: blurVal > 0 ? `blur(${blurVal}px)` : undefined,

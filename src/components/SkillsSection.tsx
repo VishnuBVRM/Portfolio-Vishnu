@@ -61,7 +61,6 @@ const HIGHLIGHT_ICONS: Record<SkillHighlightIcon, React.ComponentType<{ classNam
 
 export const SkillsSection: React.FC = () => {
   const {
-    skills,
     skillHighlights,
     deleteSkillHighlight,
     isLoggedIn,
@@ -72,8 +71,6 @@ export const SkillsSection: React.FC = () => {
     sectionBackgrounds,
     openBackgroundModal
   } = usePortfolio();
-
-  const filteredSkills = skills;
 
   const bgConfig = sectionBackgrounds['skills'] || {
     imageUrl: '',
@@ -94,7 +91,7 @@ export const SkillsSection: React.FC = () => {
           <div
             className="absolute inset-0 -z-20 bg-no-repeat transition-all duration-700"
             style={{
-              backgroundImage: `url(${activeBgImage})`,
+              backgroundImage: `url("${activeBgImage}")`,
               backgroundSize: bgConfig.size || 'cover',
               backgroundPosition: bgConfig.position || 'center',
               filter: blurVal > 0 ? `blur(${blurVal}px)` : undefined,
@@ -117,7 +114,7 @@ export const SkillsSection: React.FC = () => {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-3">
               <Cpu className="w-3.5 h-3.5" />
-              <span>Technical & Core Skills Matrix</span>
+              <span>Technical & Core Skills</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
               Skills
@@ -155,14 +152,14 @@ export const SkillsSection: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition shadow-sm"
               >
                 <Plus className="w-3.5 h-3.5" />
-                Add / Manage Skills
+                Add / Manage Skill Cards
               </button>
             </div>
           )}
         </div>
 
         {/* Editable Core Highlight Pillars */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {skillHighlights.map((item) => {
             const styles = HIGHLIGHT_COLOR_STYLES[item.color] || HIGHLIGHT_COLOR_STYLES.emerald;
             const Icon = HIGHLIGHT_ICONS[item.iconName] || Server;
@@ -222,35 +219,6 @@ export const SkillsSection: React.FC = () => {
               </div>
             );
           })}
-        </div>
-
-        {/* Skills Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredSkills.map((skill) => (
-            <div
-              key={skill.id}
-              className="p-5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 shadow-sm hover:shadow-md transition relative group"
-            >
-              {isLoggedIn && liveEditMode && (
-                <button
-                  onClick={() => setQuickEditTarget({ type: 'skill', id: skill.id })}
-                  className="absolute top-3 right-3 p-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition opacity-0 group-hover:opacity-100"
-                  title="Edit Skill"
-                >
-                  <Edit2 className="w-3.5 h-3.5" />
-                </button>
-              )}
-
-              <div className="pr-8">
-                <h4 className="font-bold text-slate-900 text-base">
-                  {skill.name}
-                </h4>
-                <p className="text-xs text-slate-500 font-mono capitalize mt-1">
-                  {skill.category.replace('_', ' ')}
-                </p>
-              </div>
-            </div>
-          ))}
         </div>
 
       </div>

@@ -310,7 +310,7 @@ export const SectionBackgroundModal: React.FC = () => {
                       <div
                         className="absolute inset-0 -z-20 bg-cover bg-center transition-all duration-300"
                         style={{
-                          backgroundImage: `url(${currentBg.imageUrl})`,
+                          backgroundImage: `url("${currentBg.imageUrl}")`,
                           filter: currentBg.blur ? `blur(${currentBg.blur}px)` : undefined,
                           backgroundSize: currentBg.size || 'cover',
                           backgroundPosition: currentBg.position || 'center'

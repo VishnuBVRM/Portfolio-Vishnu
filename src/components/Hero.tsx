@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { saveDocument, DOCUMENT_ACCEPT } from '../utils/documentStore';
 import { compressImageFile } from '../utils/imageCompressor';
@@ -57,10 +57,26 @@ export const Hero: React.FC = () => {
     showToast(`Resume file "${res.documentName}" uploaded!`, 'success');
   };
 
-  const displayedPhoto =
-    profile.avatarUrl && (profile.avatarUrl.startsWith('data:image') || profile.avatarUrl.startsWith('http') || profile.avatarUrl.startsWith('blob:') || profile.avatarUrl.startsWith('/'))
-      ? profile.avatarUrl
-      : profilePhoto;
+  const [photoFailed, setPhotoFailed] = useState(false);
+
+  useEffect(() => {
+    setPhotoFailed(false);
+  }, [profile.avatarUrl]);
+
+  const rawAvatar = profile.avatarUrl || '';
+  const isUsableAvatar =
+    !photoFailed &&
+    Boolean(rawAvatar) &&
+    !rawAvatar.startsWith('/src/') &&
+    !rawAvatar.startsWith('/@fs/') &&
+    !rawAvatar.includes('Modern_Office_Portrait_with_Dream_Build_Grow_Sign') &&
+    (rawAvatar.startsWith('data:image/') ||
+      rawAvatar.startsWith('https://') ||
+      rawAvatar.startsWith('http://') ||
+      rawAvatar.startsWith('blob:') ||
+      rawAvatar === profilePhoto);
+
+  const displayedPhoto = isUsableAvatar ? rawAvatar : profilePhoto;
 
   const photoLayout = profile.photoLayout || 'card';
   const photoPosition = profile.photoPosition || 'center';
@@ -108,7 +124,7 @@ export const Hero: React.FC = () => {
           <div
             className="absolute inset-0 -z-20 bg-no-repeat transition-all duration-700"
             style={{
-              backgroundImage: `url(${activeBgImage})`,
+              backgroundImage: `url("${activeBgImage}")`,
               backgroundSize: bgConfig.size || 'cover',
               backgroundPosition: bgConfig.position || 'center',
               filter: blurVal > 0 ? `blur(${blurVal}px)` : undefined,
@@ -131,6 +147,7 @@ export const Hero: React.FC = () => {
             src={displayedPhoto}
             alt={profile.name}
             referrerPolicy="no-referrer"
+            onError={() => setPhotoFailed(true)}
             className={`w-full h-full object-cover ${objectPositionClass} transition-all duration-700`}
           />
           {/* Left edge fade into white so text remains ultra-clear */}
@@ -252,6 +269,7 @@ export const Hero: React.FC = () => {
                       src={displayedPhoto}
                       alt={profile.name}
                       referrerPolicy="no-referrer"
+                      onError={() => setPhotoFailed(true)}
                       className={`relative w-full aspect-[35/45] object-cover ${objectPositionClass} rounded-xl border border-slate-200 shadow-xl shadow-slate-300/60`}
                     />
                     {isLoggedIn && liveEditMode && (
@@ -305,6 +323,7 @@ export const Hero: React.FC = () => {
                       src={displayedPhoto}
                       alt={profile.name}
                       referrerPolicy="no-referrer"
+                      onError={() => setPhotoFailed(true)}
                       className={`w-full h-full object-cover ${objectPositionClass}`}
                     />
                   </div>

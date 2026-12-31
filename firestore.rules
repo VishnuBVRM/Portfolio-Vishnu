@@ -214,7 +214,6 @@ service cloud.firestore {
     // ==================== SECTION BACKGROUNDS ====================
     match /section_backgrounds/{sectionId} {
       allow get: if isValidId(sectionId);
-      allow list: if resource.data.sectionId is string && resource.data.sectionId.size() <= 100;
       allow create: if isVerifiedUser()
         && isValidId(sectionId)
         && isValidSectionBackground(incoming(), sectionId)

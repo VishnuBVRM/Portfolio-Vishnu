@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { saveDocument, DOCUMENT_ACCEPT } from '../utils/documentStore';
+import { compressImageFile } from '../utils/imageCompressor';
 import { X, Save, Edit2, FileText } from 'lucide-react';
 
 export const QuickEditModal: React.FC = () => {
@@ -178,22 +179,22 @@ export const QuickEditModal: React.FC = () => {
     showToast(`Uploaded document "${res.documentName}"`, 'success');
   };
 
-  const handlePhotoChoice = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoChoice = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      showToast('Please select a valid image file (PNG, JPG, WEBP).', 'error');
+    const res = await compressImageFile(file, {
+      maxWidth: 900,
+      maxHeight: 1100,
+      maxChars: 650000,
+      initialQuality: 0.82,
+    });
+    if (!res.ok) {
+      showToast(res.error, 'error');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setFormData((prev: any) => ({ ...prev, avatarUrl: reader.result }));
-        showToast('Photo selected. Click "Save Changes" to apply.', 'info');
-      }
-    };
-    reader.readAsDataURL(file);
+    setFormData((prev: any) => ({ ...prev, avatarUrl: res.dataUrl }));
+    showToast('Photo compressed and ready. Click "Save Changes" to apply.', 'info');
   };
 
   const handleResumeChoice = async (e: React.ChangeEvent<HTMLInputElement>) => {
