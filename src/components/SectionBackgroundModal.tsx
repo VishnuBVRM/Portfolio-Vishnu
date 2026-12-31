@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { presetBackgrounds, BackgroundPreset } from '../data/initialData';
+import { compressImageFile } from '../utils/imageCompressor';
 import {
   X,
   Image as ImageIcon,
@@ -58,49 +59,59 @@ export const SectionBackgroundModal: React.FC = () => {
     position: 'center'
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      showToast('Please select a valid image file (PNG, JPG, WEBP).', 'error');
+    const res = await compressImageFile(file, {
+      maxWidth: 1440,
+      maxHeight: 900,
+      maxChars: 750000,
+      initialQuality: 0.78,
+    });
+    if (!res.ok) {
+      showToast(res.error, 'error');
       return;
     }
 
-    if (file.size > 8 * 1024 * 1024) {
-      showToast('File size is larger than 8 MB. Please select a smaller photo.', 'error');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        updateSectionBackground(activeBackgroundSection, {
-          imageUrl: reader.result,
-          overlayOpacity: currentBg.overlayOpacity ?? 80
-        });
-        showToast(`Uploaded custom photo for ${activeBackgroundSection} section!`, 'success');
-      }
-    };
-    reader.readAsDataURL(file);
+    updateSectionBackground(
+      activeBackgroundSection,
+      {
+        imageUrl: res.dataUrl,
+        overlayOpacity: currentBg.overlayOpacity ?? 80,
+      },
+      { immediateCloud: true, silent: true }
+    );
+    showToast(
+      `Compressed & saved background photo for ${activeBackgroundSection} to cloud!`,
+      'success'
+    );
   };
 
   const handleApplyPreset = (preset: BackgroundPreset) => {
-    updateSectionBackground(activeBackgroundSection, {
-      imageUrl: preset.url,
-      overlayOpacity: currentBg.overlayOpacity ?? 80
-    });
+    updateSectionBackground(
+      activeBackgroundSection,
+      {
+        imageUrl: preset.url,
+        overlayOpacity: currentBg.overlayOpacity ?? 80,
+      },
+      { immediateCloud: true, silent: true }
+    );
     showToast(`Applied "${preset.name}" background to ${activeBackgroundSection}`, 'success');
   };
 
   const handleApplyCustomUrl = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customUrlInput.trim()) return;
-    updateSectionBackground(activeBackgroundSection, {
-      imageUrl: customUrlInput.trim(),
-      overlayOpacity: currentBg.overlayOpacity ?? 80
-    });
+    updateSectionBackground(
+      activeBackgroundSection,
+      {
+        imageUrl: customUrlInput.trim(),
+        overlayOpacity: currentBg.overlayOpacity ?? 80,
+      },
+      { immediateCloud: true, silent: true }
+    );
     setCustomUrlInput('');
     showToast(`Custom URL photo applied to ${activeBackgroundSection}`, 'success');
   };
@@ -111,13 +122,17 @@ export const SectionBackgroundModal: React.FC = () => {
       return;
     }
     navbarTabs.forEach((tab) => {
-      updateSectionBackground(tab.id, {
-        imageUrl: currentBg.imageUrl,
-        overlayOpacity: currentBg.overlayOpacity ?? 80,
-        blur: currentBg.blur ?? 0
-      });
+      updateSectionBackground(
+        tab.id,
+        {
+          imageUrl: currentBg.imageUrl,
+          overlayOpacity: currentBg.overlayOpacity ?? 80,
+          blur: currentBg.blur ?? 0,
+        },
+        { immediateCloud: true, silent: true }
+      );
     });
-    showToast('Applied this background photo to ALL menu bar sections!', 'success');
+    showToast('Applied this background photo to ALL menu bar sections in cloud!', 'success');
   };
 
   const handleAddNewTab = (e: React.FormEvent) => {
@@ -163,7 +178,7 @@ export const SectionBackgroundModal: React.FC = () => {
                 <span className="text-[10px] font-mono uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
                   Admin Customizer
                 </span>
-                <span className="text-xs text-slate-400">• Persistent Storage</span>
+                <span className="text-xs text-slate-400">• Firestore Cloud Storage</span>
               </div>
               <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight mt-0.5">
                 Menu Bar & Section Background Photos
@@ -337,9 +352,11 @@ export const SectionBackgroundModal: React.FC = () => {
                       step="5"
                       value={currentBg.overlayOpacity ?? 80}
                       onChange={(e) =>
-                        updateSectionBackground(activeBackgroundSection, {
-                          overlayOpacity: Number(e.target.value)
-                        })
+                        updateSectionBackground(
+                          activeBackgroundSection,
+                          { overlayOpacity: Number(e.target.value) },
+                          { silent: true }
+                        )
                       }
                       className="w-full accent-indigo-500 cursor-pointer"
                     />
@@ -358,9 +375,11 @@ export const SectionBackgroundModal: React.FC = () => {
                       step="1"
                       value={currentBg.blur ?? 0}
                       onChange={(e) =>
-                        updateSectionBackground(activeBackgroundSection, {
-                          blur: Number(e.target.value)
-                        })
+                        updateSectionBackground(
+                          activeBackgroundSection,
+                          { blur: Number(e.target.value) },
+                          { silent: true }
+                        )
                       }
                       className="w-full accent-indigo-500 cursor-pointer"
                     />

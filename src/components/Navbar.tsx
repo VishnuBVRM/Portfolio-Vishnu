@@ -5,12 +5,9 @@ import {
   Shield,
   Menu,
   X,
-  Key,
-  Eye,
-  EyeOff,
   ArrowRight,
   Palette,
-  Image as ImageIcon
+  ShieldCheck
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
@@ -21,15 +18,13 @@ export const Navbar: React.FC = () => {
     setActiveAdminTab,
     isLoginModalOpen,
     setIsLoginModalOpen,
-    login,
+    loginWithGoogle,
     navbarTabs,
     openBackgroundModal
   } = usePortfolio();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [loginPassword, setLoginPassword] = useState('');
-  const [loginEmail, setLoginEmail] = useState('');
+  const [isSigningIn, setIsSigningIn] = useState(false);
 
   const visibleTabs = [...navbarTabs]
     .filter((t) => t.visible !== false)
@@ -40,17 +35,16 @@ export const Navbar: React.FC = () => {
       setActiveAdminTab('overview');
       setIsAdminModalOpen(true);
     } else {
-      setLoginPassword('');
-      setLoginEmail('');
       setIsLoginModalOpen(true);
     }
   };
 
-  const handlePasswordSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (login(loginPassword, loginEmail)) {
-      setLoginPassword('');
-      setLoginEmail('');
+  const handleGoogleSignIn = async () => {
+    setIsSigningIn(true);
+    try {
+      await loginWithGoogle();
+    } finally {
+      setIsSigningIn(false);
     }
   };
 
@@ -209,11 +203,7 @@ export const Navbar: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4 no-print animate-in fade-in">
           <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 max-w-md w-full shadow-2xl relative">
             <button
-              onClick={() => {
-                setIsLoginModalOpen(false);
-                setLoginPassword('');
-                setLoginEmail('');
-              }}
+              onClick={() => setIsLoginModalOpen(false)}
               className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition"
               aria-label="Close"
             >
@@ -223,68 +213,33 @@ export const Navbar: React.FC = () => {
             <div className="space-y-5">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600 shrink-0">
-                  <Lock className="w-5 h-5" />
+                  <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 mb-0.5">
                     <span>Admin-Only Access</span>
                   </div>
                   <h3 className="text-lg font-bold text-slate-900">Owner Authentication</h3>
-                  <p className="text-xs text-slate-500">Enter your admin email and passkey to unlock editing & dashboard</p>
+                  <p className="text-xs text-slate-500">
+                    Sign in with the verified owner Google account to edit portfolio data &amp; cloud backgrounds.
+                  </p>
                 </div>
               </div>
 
-              <form onSubmit={handlePasswordSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center justify-between">
-                    <span>Admin Email</span>
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="Enter admin email"
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.target.value)}
-                    autoComplete="off"
-                    className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none font-mono"
-                    autoFocus
-                  />
-                </div>
+              <button
+                type="button"
+                disabled={isSigningIn}
+                onClick={() => void handleGoogleSignIn()}
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-600 hover:opacity-95 disabled:opacity-60 text-white font-semibold text-sm transition shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2"
+              >
+                <Shield className="w-4 h-4" />
+                <span>{isSigningIn ? 'Signing in…' : 'Continue with Google'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Admin Passkey
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      required
-                      placeholder="Enter admin passkey"
-                      value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
-                      className="w-full px-3 py-2 pr-10 rounded-lg bg-slate-50 border border-slate-300 text-slate-900 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none font-mono"
-                      autoComplete="off"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1"
-                      title={showPassword ? "Hide passkey" : "Show passkey"}
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-2.5 rounded-lg bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-600 hover:opacity-95 text-white font-semibold text-sm transition shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2"
-                >
-                  <Key className="w-4 h-4" />
-                  <span>Unlock Editing & Dashboard</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </form>
+              <p className="text-[11px] text-center text-slate-500">
+                Access is verified by Firebase Authentication and Firestore security rules.
+              </p>
             </div>
           </div>
         </div>

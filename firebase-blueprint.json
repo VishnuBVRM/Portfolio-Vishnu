@@ -1,0 +1,191 @@
+{
+  "entities": {
+    "PortfolioProfile": {
+      "title": "PortfolioProfile",
+      "description": "Public portfolio owner profile, headline, bio, highlights, and optional compressed avatar image.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "title": { "type": "string", "maxLength": 200 },
+        "headline": { "type": "string", "maxLength": 400 },
+        "bio": { "type": "string", "maxLength": 2000 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "whatsapp": { "type": "string", "maxLength": 60 },
+        "location": { "type": "string", "maxLength": 400 },
+        "githubUrl": { "type": "string", "maxLength": 500 },
+        "linkedinUrl": { "type": "string", "maxLength": 500 },
+        "portfolioUrl": { "type": "string", "maxLength": 500 },
+        "yearsExperience": { "type": "number" },
+        "availabilityStatus": {
+          "type": "string",
+          "enum": ["actively_interviewing", "open_to_offers", "busy"]
+        },
+        "availableFor": { "type": "array" },
+        "preferredLocations": { "type": "array" },
+        "salaryExpectation": { "type": "string", "maxLength": 200 },
+        "aboutHighlights": { "type": "array" },
+        "resumePdfUrl": { "type": "string", "maxLength": 1000 },
+        "avatarUrl": { "type": "string", "maxLength": 750000 },
+        "photoLayout": {
+          "type": "string",
+          "enum": ["top-to-bottom", "card", "background"]
+        },
+        "photoPosition": {
+          "type": "string",
+          "enum": ["top", "center", "bottom"]
+        },
+        "softSkills": { "type": "array" },
+        "languages": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "title", "email", "updatedAt"]
+    },
+    "PortfolioSkills": {
+      "title": "PortfolioSkills",
+      "description": "Public technical skills and skill highlight cards.",
+      "type": "object",
+      "properties": {
+        "items": { "type": "array" },
+        "highlights": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["items", "highlights", "updatedAt"]
+    },
+    "PortfolioProjects": {
+      "title": "PortfolioProjects",
+      "description": "Public list of portfolio engineering projects.",
+      "type": "object",
+      "properties": {
+        "items": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["items", "updatedAt"]
+    },
+    "PortfolioExperience": {
+      "title": "PortfolioExperience",
+      "description": "Public list of internships and work experience records.",
+      "type": "object",
+      "properties": {
+        "items": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["items", "updatedAt"]
+    },
+    "PortfolioCertifications": {
+      "title": "PortfolioCertifications",
+      "description": "Public list of professional certifications.",
+      "type": "object",
+      "properties": {
+        "items": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["items", "updatedAt"]
+    },
+    "PortfolioEducation": {
+      "title": "PortfolioEducation",
+      "description": "Public list of academic education records.",
+      "type": "object",
+      "properties": {
+        "items": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["items", "updatedAt"]
+    },
+    "PortfolioNavbar": {
+      "title": "PortfolioNavbar",
+      "description": "Public configurable navigation bar tabs.",
+      "type": "object",
+      "properties": {
+        "tabs": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tabs", "updatedAt"]
+    },
+    "SectionBackgroundDoc": {
+      "title": "SectionBackgroundDoc",
+      "description": "Per-section background image configuration stored individually to stay well under Firestore 1 MB document limits.",
+      "type": "object",
+      "properties": {
+        "sectionId": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "imageUrl": { "type": "string", "maxLength": 850000 },
+        "overlayOpacity": { "type": "number" },
+        "blur": { "type": "number" },
+        "repeat": {
+          "type": "string",
+          "enum": ["no-repeat", "repeat", "repeat-x", "repeat-y"]
+        },
+        "size": {
+          "type": "string",
+          "enum": ["cover", "contain", "auto"]
+        },
+        "position": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sectionId", "imageUrl", "overlayOpacity", "blur", "updatedAt"]
+    },
+    "AdminSecurity": {
+      "title": "AdminSecurity",
+      "description": "Admin-only metadata for contact/security display without plaintext passwords.",
+      "type": "object",
+      "properties": {
+        "adminEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "adminPhone": { "type": "string", "maxLength": 60 },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminEmail", "lastUpdated"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Trusted admin UID registry document.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/portfolio/profile": {
+      "schema": { "$ref": "#/entities/PortfolioProfile" },
+      "description": "Public portfolio owner profile document."
+    },
+    "/portfolio/skills": {
+      "schema": { "$ref": "#/entities/PortfolioSkills" },
+      "description": "Public portfolio skills and highlight cards."
+    },
+    "/portfolio/projects": {
+      "schema": { "$ref": "#/entities/PortfolioProjects" },
+      "description": "Public portfolio projects collection document."
+    },
+    "/portfolio/experience": {
+      "schema": { "$ref": "#/entities/PortfolioExperience" },
+      "description": "Public portfolio experience records."
+    },
+    "/portfolio/certifications": {
+      "schema": { "$ref": "#/entities/PortfolioCertifications" },
+      "description": "Public portfolio certifications."
+    },
+    "/portfolio/education": {
+      "schema": { "$ref": "#/entities/PortfolioEducation" },
+      "description": "Public portfolio education records."
+    },
+    "/portfolio/navbar": {
+      "schema": { "$ref": "#/entities/PortfolioNavbar" },
+      "description": "Public navigation tabs configuration."
+    },
+    "/section_backgrounds/{sectionId}": {
+      "schema": { "$ref": "#/entities/SectionBackgroundDoc" },
+      "description": "Individual section background photo and overlay settings."
+    },
+    "/admin_settings/security": {
+      "schema": { "$ref": "#/entities/AdminSecurity" },
+      "description": "Private admin contact and audit metadata (admin read/write only)."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Verified admin user registry."
+    }
+  }
+}

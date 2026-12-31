@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { openDocument } from '../utils/openDocument';
 import { saveDocument, deleteStoredDocument, DOCUMENT_ACCEPT } from '../utils/documentStore';
+import { compressImageFile } from '../utils/imageCompressor';
 import { GithubLinkTab } from './GithubLinkTab';
 import { presetBackgrounds, BackgroundPreset } from '../data/initialData';
 import { Project, Skill, SkillHighlight, SkillHighlightColor, SkillHighlightIcon, Experience } from '../types';
@@ -100,14 +101,14 @@ export const AdminModal: React.FC = () => {
     logout,
     showToast,
     securitySettings,
-    updateAdminSecurity
+    updateAdminSecurity,
+    syncAllToCloud,
+    isSyncingCloud
   } = usePortfolio();
 
-  // Security credentials state
+  // Security contact state (auth is enforced via Firebase Google Sign-In)
   const [adminEmailInput, setAdminEmailInput] = useState(securitySettings?.adminEmail || 'chvishnuvardhan371@gmail.com');
   const [adminPhoneInput, setAdminPhoneInput] = useState(securitySettings?.adminPhone || '+91 9290105665');
-  const [adminPasskeyInput, setAdminPasskeyInput] = useState(securitySettings?.adminPasskey || 'Amma@197478*');
-  const [showAdminPasskey, setShowAdminPasskey] = useState(false);
 
   // Project editing state
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
@@ -264,55 +265,54 @@ export const AdminModal: React.FC = () => {
   const [newTabHref, setNewTabHref] = useState('');
   const bgFileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleBgFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBgFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      showToast('Please select a valid image file (PNG, JPG, WEBP).', 'error');
+    const res = await compressImageFile(file, {
+      maxWidth: 1440,
+      maxHeight: 900,
+      maxChars: 750000,
+      initialQuality: 0.78,
+    });
+    if (!res.ok) {
+      showToast(res.error, 'error');
       return;
     }
 
-    if (file.size > 8 * 1024 * 1024) {
-      showToast('File size is larger than 8 MB. Please select a smaller photo.', 'error');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        const currentBg = sectionBackgrounds[selectedBgSection] || { overlayOpacity: 85 };
-        updateSectionBackground(selectedBgSection, {
-          imageUrl: reader.result,
-          overlayOpacity: currentBg.overlayOpacity ?? 85
-        });
-        showToast(`Uploaded custom photo for "${selectedBgSection}" section!`, 'success');
-      }
-    };
-    reader.readAsDataURL(file);
+    const currentBg = sectionBackgrounds[selectedBgSection] || { overlayOpacity: 85 };
+    updateSectionBackground(
+      selectedBgSection,
+      {
+        imageUrl: res.dataUrl,
+        overlayOpacity: currentBg.overlayOpacity ?? 85,
+      },
+      { immediateCloud: true, silent: true }
+    );
+    showToast(`Compressed & saved photo for "${selectedBgSection}" to cloud!`, 'success');
   };
 
   // Strictly Admin-Only Guard
   if (!isAdminModalOpen || !isLoggedIn) return null;
 
-  const handleProfilePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleProfilePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      showToast('Please select a valid image file (PNG, JPG, WEBP).', 'error');
+    const res = await compressImageFile(file, {
+      maxWidth: 900,
+      maxHeight: 1100,
+      maxChars: 650000,
+      initialQuality: 0.82,
+    });
+    if (!res.ok) {
+      showToast(res.error, 'error');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setProfileForm((prev) => ({ ...prev, avatarUrl: reader.result as string }));
-        updateProfile({ avatarUrl: reader.result as string });
-        showToast('Profile photo updated successfully', 'success');
-      }
-    };
-    reader.readAsDataURL(file);
+    setProfileForm((prev) => ({ ...prev, avatarUrl: res.dataUrl }));
+    updateProfile({ avatarUrl: res.dataUrl });
+    showToast('Profile photo compressed and saved to cloud!', 'success');
   };
 
   const handleProfileResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -2420,10 +2420,10 @@ export const AdminModal: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      Admin Email
+                      Admin Email (Google Auth)
                     </label>
                     <div className="relative">
                       <input
@@ -2448,42 +2448,20 @@ export const AdminModal: React.FC = () => {
                       />
                     </div>
                   </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      Admin Passkey
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showAdminPasskey ? "text" : "password"}
-                        value={adminPasskeyInput}
-                        onChange={(e) => setAdminPasskeyInput(e.target.value)}
-                        className="w-full px-3 py-2 pr-10 rounded-lg bg-slate-900 border border-slate-700 text-emerald-300 text-xs font-mono focus:border-indigo-500 focus:outline-none"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowAdminPasskey(!showAdminPasskey)}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1"
-                        title={showAdminPasskey ? "Hide" : "Show"}
-                      >
-                        {showAdminPasskey ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                      </button>
-                    </div>
-                  </div>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <Key className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span>Current Active Passkey: <code className="text-emerald-400 font-mono font-bold">Amma@197478*</code></span>
+                    <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>Protected by Firebase Google Sign-In &amp; Firestore Security Rules</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => {
-                      updateAdminSecurity(adminEmailInput, adminPasskeyInput, adminPhoneInput);
+                      updateAdminSecurity(adminEmailInput, adminPhoneInput);
                     }}
                     className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs transition shadow-sm"
                   >
-                    Save & Update Database Credentials
+                    Save Contact Settings
                   </button>
                 </div>
               </div>
@@ -2491,13 +2469,23 @@ export const AdminModal: React.FC = () => {
               {/* Data Portability & Reset Section */}
               <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
                 <h5 className="text-sm font-bold text-white font-mono">
-                  Data Portability & Database Management
+                  Cloud Storage &amp; Data Portability
                 </h5>
                 <p className="text-xs text-slate-400">
-                  Export complete portfolio state to JSON file, import a backup snapshot, or reset to original presentation.
+                  Push all portfolio sections and background photos to Firestore, export a JSON backup, import a snapshot, or reset to defaults.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    disabled={isSyncingCloud}
+                    onClick={() => void syncAllToCloud()}
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-xs font-semibold transition"
+                  >
+                    <Database className="w-3.5 h-3.5" />
+                    <span>{isSyncingCloud ? 'Syncing to Cloud…' : 'Sync All to Firestore'}</span>
+                  </button>
+
                   <button
                     onClick={exportBackup}
                     className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-850 text-slate-200 border border-slate-700 text-xs font-semibold transition"
@@ -2922,9 +2910,11 @@ export const AdminModal: React.FC = () => {
                         step="5"
                         value={currentBg.overlayOpacity ?? 85}
                         onChange={(e) => {
-                          updateSectionBackground(selectedBgSection, {
-                            overlayOpacity: Number(e.target.value)
-                          });
+                          updateSectionBackground(
+                            selectedBgSection,
+                            { overlayOpacity: Number(e.target.value) },
+                            { silent: true }
+                          );
                         }}
                         className="w-full accent-cyan-400 cursor-pointer"
                       />
@@ -2948,9 +2938,11 @@ export const AdminModal: React.FC = () => {
                         step="1"
                         value={currentBg.blur ?? 0}
                         onChange={(e) => {
-                          updateSectionBackground(selectedBgSection, {
-                            blur: Number(e.target.value)
-                          });
+                          updateSectionBackground(
+                            selectedBgSection,
+                            { blur: Number(e.target.value) },
+                            { silent: true }
+                          );
                         }}
                         className="w-full accent-indigo-400 cursor-pointer"
                       />

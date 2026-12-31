@@ -1,12 +1,14 @@
 import React from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { ShieldCheck, Edit3, Settings, LogOut, Eye, Database, Code } from 'lucide-react';
+import { ShieldCheck, Edit3, Settings, LogOut, CloudUpload } from 'lucide-react';
 
 export const LiveEditBar: React.FC = () => {
   const {
     isLoggedIn,
     liveEditMode,
     toggleLiveEdit,
+    isSyncingCloud,
+    syncAllToCloud,
     setIsAdminModalOpen,
     setActiveAdminTab,
     logout
@@ -22,11 +24,22 @@ export const LiveEditBar: React.FC = () => {
           <span className="font-semibold text-slate-900">Authenticated as Engineer & Admin</span>
           <span className="text-slate-400 hidden sm:inline">•</span>
           <span className="text-slate-600 hidden md:inline">
-            Real-time persistence enabled (Spring Boot, Angular & MySQL Showcase)
+            Persistent Firestore cloud storage active
           </span>
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={isSyncingCloud}
+            onClick={() => void syncAllToCloud()}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 disabled:opacity-60"
+            title="Sync all portfolio data and section backgrounds to Firestore"
+          >
+            <CloudUpload className="w-3.5 h-3.5" />
+            {isSyncingCloud ? 'Syncing…' : 'Sync to Cloud'}
+          </button>
+
           <button
             onClick={toggleLiveEdit}
             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition ${
@@ -51,7 +64,7 @@ export const LiveEditBar: React.FC = () => {
           </button>
 
           <button
-            onClick={logout}
+            onClick={() => void logout()}
             className="p-1 text-slate-500 hover:text-rose-600 transition ml-1"
             title="Log Out"
           >

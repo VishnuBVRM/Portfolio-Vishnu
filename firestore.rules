@@ -1,0 +1,255 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny catch-all safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== GLOBAL HELPERS ====================
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerEmail() {
+      return isVerifiedUser() && request.auth.token.email == 'chvishnuvardhan371@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        isOwnerEmail() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidOptString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidOptList(data, key, maxLen) {
+      return !(key in data) || (data[key] is list && data[key].size() <= maxLen);
+    }
+
+    function isValidProfile(data) {
+      return data.keys().hasAll(['name', 'title', 'email', 'updatedAt'])
+        && data.keys().hasOnly([
+          'name', 'title', 'headline', 'bio', 'email', 'phone', 'whatsapp',
+          'location', 'githubUrl', 'linkedinUrl', 'portfolioUrl',
+          'yearsExperience', 'availabilityStatus', 'availableFor',
+          'preferredLocations', 'salaryExpectation', 'aboutHighlights',
+          'resumePdfUrl', 'avatarUrl', 'photoLayout', 'photoPosition',
+          'softSkills', 'languages', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.title is string && data.title.size() <= 200
+        && isValidOptString(data, 'headline', 400)
+        && isValidOptString(data, 'bio', 2000)
+        && data.email is string && data.email.size() <= 200
+        && isValidOptString(data, 'phone', 60)
+        && isValidOptString(data, 'whatsapp', 60)
+        && isValidOptString(data, 'location', 400)
+        && isValidOptString(data, 'githubUrl', 500)
+        && isValidOptString(data, 'linkedinUrl', 500)
+        && isValidOptString(data, 'portfolioUrl', 500)
+        && (!('yearsExperience' in data) || (data.yearsExperience is number && data.yearsExperience >= 0 && data.yearsExperience <= 80))
+        && (!('availabilityStatus' in data) || data.availabilityStatus in ['actively_interviewing', 'open_to_offers', 'busy'])
+        && isValidOptList(data, 'availableFor', 30)
+        && isValidOptList(data, 'preferredLocations', 30)
+        && isValidOptString(data, 'salaryExpectation', 200)
+        && isValidOptList(data, 'aboutHighlights', 30)
+        && isValidOptString(data, 'resumePdfUrl', 1000)
+        && isValidOptString(data, 'avatarUrl', 750000)
+        && (!('photoLayout' in data) || data.photoLayout in ['top-to-bottom', 'card', 'background'])
+        && (!('photoPosition' in data) || data.photoPosition in ['top', 'center', 'bottom'])
+        && isValidOptList(data, 'softSkills', 40)
+        && isValidOptList(data, 'languages', 30)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSkillsDoc(data) {
+      return data.keys().hasAll(['items', 'highlights', 'updatedAt'])
+        && data.keys().hasOnly(['items', 'highlights', 'updatedAt'])
+        && data.items is list && data.items.size() <= 150
+        && (data.items.size() == 0 || data.items[0] is map)
+        && data.highlights is list && data.highlights.size() <= 30
+        && (data.highlights.size() == 0 || data.highlights[0] is map)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidItemsDoc(data, maxItems) {
+      return data.keys().hasAll(['items', 'updatedAt'])
+        && data.keys().hasOnly(['items', 'updatedAt'])
+        && data.items is list && data.items.size() <= maxItems
+        && (data.items.size() == 0 || data.items[0] is map)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidNavbarDoc(data) {
+      return data.keys().hasAll(['tabs', 'updatedAt'])
+        && data.keys().hasOnly(['tabs', 'updatedAt'])
+        && data.tabs is list && data.tabs.size() <= 30
+        && (data.tabs.size() == 0 || data.tabs[0] is map)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSectionBackground(data, sectionId) {
+      return data.keys().hasAll(['sectionId', 'imageUrl', 'overlayOpacity', 'blur', 'updatedAt'])
+        && data.keys().hasOnly(['sectionId', 'imageUrl', 'overlayOpacity', 'blur', 'repeat', 'size', 'position', 'updatedAt'])
+        && data.sectionId is string && data.sectionId == sectionId && isValidId(data.sectionId)
+        && data.imageUrl is string && data.imageUrl.size() <= 850000
+        && data.overlayOpacity is number && data.overlayOpacity >= 0 && data.overlayOpacity <= 100
+        && data.blur is number && data.blur >= 0 && data.blur <= 20
+        && (!('repeat' in data) || data.repeat in ['no-repeat', 'repeat', 'repeat-x', 'repeat-y'])
+        && (!('size' in data) || data.size in ['cover', 'contain', 'auto'])
+        && isValidOptString(data, 'position', 60)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAdminSecurity(data) {
+      return data.keys().hasAll(['adminEmail', 'lastUpdated'])
+        && data.keys().hasOnly(['adminEmail', 'adminPhone', 'lastUpdated'])
+        && data.adminEmail is string && data.adminEmail.size() <= 200
+        && isValidOptString(data, 'adminPhone', 60)
+        && data.lastUpdated == request.time;
+    }
+
+    function isValidAdminRole(data) {
+      return data.keys().hasAll(['email', 'grantedAt'])
+        && data.keys().hasOnly(['email', 'grantedAt'])
+        && data.email is string && data.email.size() <= 200
+        && data.grantedAt == request.time;
+    }
+
+    // ==================== PORTFOLIO DOCUMENTS ====================
+    match /portfolio/profile {
+      allow get: if true;
+      allow create: if isVerifiedUser() && isValidProfile(incoming()) && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidProfile(incoming())
+        && incoming().diff(resource.data).affectedKeys().hasOnly([
+          'name', 'title', 'headline', 'bio', 'email', 'phone', 'whatsapp',
+          'location', 'githubUrl', 'linkedinUrl', 'portfolioUrl',
+          'yearsExperience', 'availabilityStatus', 'availableFor',
+          'preferredLocations', 'salaryExpectation', 'aboutHighlights',
+          'resumePdfUrl', 'avatarUrl', 'photoLayout', 'photoPosition',
+          'softSkills', 'languages', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /portfolio/skills {
+      allow get: if true;
+      allow create: if isVerifiedUser() && isValidSkillsDoc(incoming()) && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidSkillsDoc(incoming())
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['items', 'highlights', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /portfolio/projects {
+      allow get: if true;
+      allow create: if isVerifiedUser() && isValidItemsDoc(incoming(), 100) && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidItemsDoc(incoming(), 100)
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['items', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /portfolio/experience {
+      allow get: if true;
+      allow create: if isVerifiedUser() && isValidItemsDoc(incoming(), 100) && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidItemsDoc(incoming(), 100)
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['items', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /portfolio/certifications {
+      allow get: if true;
+      allow create: if isVerifiedUser() && isValidItemsDoc(incoming(), 100) && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidItemsDoc(incoming(), 100)
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['items', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /portfolio/education {
+      allow get: if true;
+      allow create: if isVerifiedUser() && isValidItemsDoc(incoming(), 50) && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidItemsDoc(incoming(), 50)
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['items', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /portfolio/navbar {
+      allow get: if true;
+      allow create: if isVerifiedUser() && isValidNavbarDoc(incoming()) && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidNavbarDoc(incoming())
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['tabs', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ==================== SECTION BACKGROUNDS ====================
+    match /section_backgrounds/{sectionId} {
+      allow get: if isValidId(sectionId);
+      allow list: if resource.data.sectionId is string && resource.data.sectionId.size() <= 100;
+      allow create: if isVerifiedUser()
+        && isValidId(sectionId)
+        && isValidSectionBackground(incoming(), sectionId)
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(sectionId)
+        && isValidSectionBackground(incoming(), sectionId)
+        && incoming().sectionId == resource.data.sectionId
+        && incoming().diff(resource.data).affectedKeys().hasOnly([
+          'imageUrl', 'overlayOpacity', 'blur', 'repeat', 'size', 'position', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(sectionId) && isAdmin();
+    }
+
+    // ==================== ADMIN SETTINGS & ROLES ====================
+    match /admin_settings/security {
+      allow get: if isAdmin();
+      allow create: if isVerifiedUser() && isValidAdminSecurity(incoming()) && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidAdminSecurity(incoming())
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['adminEmail', 'adminPhone', 'lastUpdated'])
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow create: if isVerifiedUser() && isValidId(uid) && isValidAdminRole(incoming()) && isOwnerEmail();
+      allow update: if isVerifiedUser()
+        && isValidId(uid)
+        && isValidAdminRole(incoming())
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['email', 'grantedAt'])
+        && isOwnerEmail();
+      allow delete: if isVerifiedUser() && isValidId(uid) && isOwnerEmail();
+    }
+  }
+}

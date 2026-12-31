@@ -129,7 +129,6 @@ export interface Profile {
 export interface SecuritySettings {
   adminEmail: string;
   adminPhone?: string;
-  adminPasskey: string;
   twoFactorEnabled?: boolean;
   lastUpdated: string;
   loginAttempts: number;

@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { saveDocument, DOCUMENT_ACCEPT } from '../utils/documentStore';
+import { compressImageFile } from '../utils/imageCompressor';
 import profilePhoto from '../assets/images/vishnu_passport_photo_1797683698756.jpg';
 import {
   Edit2,
@@ -25,22 +26,22 @@ export const Hero: React.FC = () => {
   const photoInputRef = useRef<HTMLInputElement>(null);
   const resumeInputRef = useRef<HTMLInputElement>(null);
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      showToast('Please select a valid image file (PNG, JPG, WEBP).', 'error');
+    const res = await compressImageFile(file, {
+      maxWidth: 900,
+      maxHeight: 1100,
+      maxChars: 650000,
+      initialQuality: 0.82,
+    });
+    if (!res.ok) {
+      showToast(res.error, 'error');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        updateProfile({ avatarUrl: reader.result });
-        showToast('Hero photo updated successfully!', 'success');
-      }
-    };
-    reader.readAsDataURL(file);
+    updateProfile({ avatarUrl: res.dataUrl });
+    showToast('Hero photo compressed and saved to cloud!', 'success');
   };
 
   const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {

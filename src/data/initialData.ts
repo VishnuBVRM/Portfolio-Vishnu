@@ -499,9 +499,8 @@ export const initialEducation: Education[] = [
 export const initialSecuritySettings: SecuritySettings = {
   adminEmail: "chvishnuvardhan371@gmail.com",
   adminPhone: "+91 9290105665",
-  adminPasskey: "Amma@197478*",
   twoFactorEnabled: false,
-  lastUpdated: "2026-10-22T07:52:00Z",
+  lastUpdated: "2026-12-30T23:00:00Z",
   loginAttempts: 0
 };
 

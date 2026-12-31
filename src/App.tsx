@@ -14,6 +14,7 @@ import { ResumeModal } from './components/ResumeModal';
 import { QuickEditModal } from './components/QuickEditModal';
 import { SectionBackgroundModal } from './components/SectionBackgroundModal';
 import { ToastContainer } from './components/ToastContainer';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 function PortfolioApp() {
   return (
@@ -49,8 +50,10 @@ function PortfolioApp() {
 
 export default function App() {
   return (
-    <PortfolioProvider>
-      <PortfolioApp />
-    </PortfolioProvider>
+    <ErrorBoundary>
+      <PortfolioProvider>
+        <PortfolioApp />
+      </PortfolioProvider>
+    </ErrorBoundary>
   );
 }
