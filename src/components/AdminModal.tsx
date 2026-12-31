@@ -5,6 +5,7 @@ import { saveDocument, deleteStoredDocument, DOCUMENT_ACCEPT } from '../utils/do
 import { compressImageFile } from '../utils/imageCompressor';
 import { GithubLinkTab } from './GithubLinkTab';
 import { GoogleDriveTab } from './GoogleDriveTab';
+import { GmailTab } from './GmailTab';
 import { presetBackgrounds, BackgroundPreset } from '../data/initialData';
 import { Project, SkillHighlight, SkillHighlightColor, SkillHighlightIcon, Experience } from '../types';
 import {
@@ -782,6 +783,18 @@ export const AdminModal: React.FC = () => {
           >
             <HardDrive className="w-3.5 h-3.5" />
             <span>Google Drive</span>
+          </button>
+
+          <button
+            onClick={() => setActiveAdminTab('gmail')}
+            className={`pb-3 px-3 font-semibold transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
+              activeAdminTab === 'gmail'
+                ? 'border-rose-500 text-rose-400'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Mail className="w-3.5 h-3.5" />
+            <span>Gmail</span>
           </button>
         </div>
 
@@ -3235,6 +3248,9 @@ export const AdminModal: React.FC = () => {
 
           {/* GOOGLE DRIVE TAB */}
           {activeAdminTab === 'drive' && <GoogleDriveTab />}
+
+          {/* GMAIL TAB */}
+          {activeAdminTab === 'gmail' && <GmailTab />}
 
         </div>
 

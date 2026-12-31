@@ -60,7 +60,7 @@ import {
   saveSkillsToCloud,
   syncEntirePortfolioToCloud,
 } from '../services/portfolioFirestore';
-import { clearDriveSession } from '../services/googleDrive';
+import { clearWorkspaceSession } from '../services/googleWorkspaceAuth';
 
 interface Toast {
   id: string;
@@ -104,7 +104,8 @@ export type AdminTabType =
   | 'profile'
   | 'backgrounds'
   | 'navbar'
-  | 'drive';
+  | 'drive'
+  | 'gmail';
 
 interface PortfolioContextType {
   // Data
@@ -486,7 +487,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        clearDriveSession();
+        clearWorkspaceSession();
         setIsLoggedIn(false);
         setLiveEditMode(false);
         setIsAuthReady(true);
@@ -811,7 +812,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
   };
 
   const logout = async () => {
-    clearDriveSession();
+    clearWorkspaceSession();
     try {
       await signOut(auth);
     } catch (err) {

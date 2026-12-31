@@ -1,5 +1,6 @@
 import React from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
+import { LocationMap } from './LocationMap';
 import {
   Mail,
   Phone,
@@ -111,42 +112,46 @@ export const ContactSection: React.FC = () => {
           </div>
         )}
 
-        <div className="max-w-md mx-auto">
-          <div className="space-y-6">
-            
-            {/* Contact Details Card */}
-            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 relative shadow-lg shadow-slate-200/60">
-              {isLoggedIn && liveEditMode && (
-                <button
-                  onClick={() => setQuickEditTarget({ type: 'contact' })}
-                  className="absolute top-4 right-4 p-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition shadow-sm"
-                  title="Edit Contact Details"
+        <div className="max-w-3xl mx-auto space-y-6">
+          {/* Contact Details Card */}
+          <div className="max-w-md mx-auto p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 relative shadow-lg shadow-slate-200/60">
+            {isLoggedIn && liveEditMode && (
+              <button
+                onClick={() => setQuickEditTarget({ type: 'contact' })}
+                className="absolute top-4 right-4 p-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition shadow-sm"
+                title="Edit Contact Details"
+              >
+                <Edit2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+
+            <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <Mail className="w-4 h-4 text-indigo-600" />
+              <span>Contact Details</span>
+            </h4>
+            <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
+              {contactItems.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  {...(item.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                  title={item.label}
+                  aria-label={item.label}
+                  className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-indigo-600 hover:text-white hover:bg-indigo-600 hover:border-indigo-600 transition shadow-sm"
                 >
-                  <Edit2 className="w-3.5 h-3.5" />
-                </button>
-              )}
-
-              <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Mail className="w-4 h-4 text-indigo-600" />
-                <span>Contact Details</span>
-              </h4>
-              <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
-                {contactItems.map((item) => (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    {...(item.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                    title={item.label}
-                    aria-label={item.label}
-                    className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-indigo-600 hover:text-white hover:bg-indigo-600 hover:border-indigo-600 transition shadow-sm"
-                  >
-                    <item.icon className="w-5 h-5" />
-                  </a>
-                ))}
-              </div>
+                  <item.icon className="w-5 h-5" />
+                </a>
+              ))}
             </div>
-
           </div>
+
+          {/* Interactive Google Maps Location Card */}
+          {profile.location && (
+            <LocationMap
+              primaryLocation={profile.location}
+              preferredLocations={profile.preferredLocations}
+            />
+          )}
         </div>
 
       </div>
