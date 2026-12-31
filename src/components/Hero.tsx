@@ -245,7 +245,7 @@ export const Hero: React.FC = () => {
             {/* Name */}
             <div>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.1]">
-                Hi, I'm <span className="bg-gradient-to-r from-indigo-600 via-sky-600 to-cyan-600 bg-clip-text text-transparent">{profile.name}</span>
+                I'm <span className="bg-gradient-to-r from-indigo-600 via-sky-600 to-cyan-600 bg-clip-text text-transparent">{profile.name}</span>
               </h1>
             </div>
 
