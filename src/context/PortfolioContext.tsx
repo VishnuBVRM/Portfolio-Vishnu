@@ -231,6 +231,7 @@ const STORAGE_KEY = 'vishnu_portfolio_v5_cache';
 const BROADCAST_CHANNEL = 'vishnu_portfolio_sync';
 const AUTO_LOGOUT_MS = 15 * 60 * 1000;
 const LOGIN_TIMESTAMP_KEY = 'portfolio_owner_login_ts';
+const CLOUD_SYNC_DIRTY_KEY = 'portfolio_cloud_sync_dirty';
 
 const defaultState: PortfolioState = {
   profile: initialProfile,
@@ -417,6 +418,10 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
 
   const pendingAdminTabRef = useRef<AdminTabType>('overview');
   const bgSaveTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const pendingBgSectionsRef = useRef<Set<string>>(new Set());
+  const stateRef = useRef<PortfolioState>(state);
+  stateRef.current = state;
+  const autoSyncInFlightRef = useRef<boolean>(false);
 
   // Toast Notifications
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -635,18 +640,124 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
     }
   };
 
+  const markSyncDirty = (dirty: boolean) => {
+    try {
+      if (dirty) {
+        localStorage.setItem(CLOUD_SYNC_DIRTY_KEY, '1');
+      } else {
+        localStorage.removeItem(CLOUD_SYNC_DIRTY_KEY);
+      }
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const isSyncDirty = (): boolean => {
+    try {
+      return localStorage.getItem(CLOUD_SYNC_DIRTY_KEY) === '1';
+    } catch {
+      return false;
+    }
+  };
+
   const runCloudWrite = async (fn: () => Promise<void>, label: string) => {
-    if (!auth.currentUser) return;
+    if (!auth.currentUser) {
+      markSyncDirty(true);
+      return;
+    }
     setIsSyncingCloud(true);
     try {
       await fn();
     } catch (err) {
       console.error(`Failed syncing ${label} to Firestore:`, err);
-      showToast(`Saved locally, but cloud sync failed for ${label}.`, 'error');
+      markSyncDirty(true);
+      showToast(`Saved locally. Will auto-sync ${label} to cloud automatically.`, 'info');
     } finally {
       setIsSyncingCloud(false);
     }
   };
+
+  // Auto-sync pending/offline edits to Firestore on sign-in, reconnect, and tab hide
+  useEffect(() => {
+    if (!isLoggedIn) return;
+
+    const flushPendingToCloud = async (silent: boolean) => {
+      if (!auth.currentUser || autoSyncInFlightRef.current) return;
+
+      const hasPendingBgs = pendingBgSectionsRef.current.size > 0;
+      const dirty = isSyncDirty();
+      if (!dirty && !hasPendingBgs) return;
+
+      autoSyncInFlightRef.current = true;
+      setIsSyncingCloud(true);
+      try {
+        const snapshot = stateRef.current;
+
+        if (dirty) {
+          await syncEntirePortfolioToCloud({
+            profile: snapshot.profile,
+            skills: snapshot.skills,
+            skillHighlights: snapshot.skillHighlights,
+            projects: snapshot.projects,
+            experience: snapshot.experience,
+            certifications: snapshot.certifications,
+            education: snapshot.education,
+            navbarTabs: snapshot.navbarTabs,
+            sectionBackgrounds: snapshot.sectionBackgrounds,
+          });
+          await saveAdminMetadataToCloud(
+            snapshot.securitySettings.adminEmail || OWNER_ADMIN_EMAIL,
+            snapshot.securitySettings.adminPhone
+          );
+          markSyncDirty(false);
+          pendingBgSectionsRef.current.clear();
+          Object.values(bgSaveTimersRef.current).forEach((t) => clearTimeout(t));
+        } else if (hasPendingBgs) {
+          const sectionIds = Array.from(pendingBgSectionsRef.current);
+          await Promise.all(
+            sectionIds.map((id) => {
+              if (bgSaveTimersRef.current[id]) {
+                clearTimeout(bgSaveTimersRef.current[id]);
+              }
+              const bg = snapshot.sectionBackgrounds[id];
+              return bg ? saveSectionBackgroundToCloud(id, bg) : Promise.resolve();
+            })
+          );
+          pendingBgSectionsRef.current.clear();
+        }
+
+        if (!silent) {
+          showToast('Pending changes auto-synced to cloud!', 'success');
+        }
+      } catch (err) {
+        console.warn('Auto-sync to cloud deferred:', err);
+        markSyncDirty(true);
+      } finally {
+        autoSyncInFlightRef.current = false;
+        setIsSyncingCloud(false);
+      }
+    };
+
+    if (isSyncDirty()) {
+      void flushPendingToCloud(false);
+    }
+
+    const handleOnline = () => {
+      void flushPendingToCloud(false);
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        void flushPendingToCloud(true);
+      }
+    };
+
+    window.addEventListener('online', handleOnline);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [isLoggedIn]);
 
   const setIsBackgroundModalOpen = (open: boolean) => {
     if (open && !isLoggedIn) {
@@ -788,13 +899,15 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
               cred.user.email || OWNER_ADMIN_EMAIL,
               state.securitySettings.adminPhone
             );
-            showToast('Signed in! Initial portfolio data synced to Firestore.', 'success');
+            markSyncDirty(false);
+            showToast('Signed in! Portfolio data auto-synced to Firestore.', 'success');
           } else {
-            showToast('Signed in as Admin. Cloud persistence is active!', 'success');
+            showToast('Signed in as Admin. Auto-sync to cloud is active!', 'success');
           }
         } catch (err) {
           console.warn('Initial cloud sync check failed:', err);
-          showToast('Signed in as Admin. Click "Sync to Cloud" to update Firestore.', 'info');
+          markSyncDirty(true);
+          showToast('Signed in as Admin. Auto-sync to cloud will retry automatically.', 'info');
         } finally {
           setIsSyncingCloud(false);
         }
@@ -970,11 +1083,14 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
         state.securitySettings.adminEmail || OWNER_ADMIN_EMAIL,
         state.securitySettings.adminPhone
       );
-      showToast('All portfolio data and section backgrounds saved to Firestore!', 'success');
+      markSyncDirty(false);
+      pendingBgSectionsRef.current.clear();
+      showToast('All portfolio data and section backgrounds synced to Firestore!', 'success');
       return true;
     } catch (err) {
       console.error('Batch cloud sync failed:', err);
-      showToast('Could not sync all data to Firestore. Check image sizes or permissions.', 'error');
+      markSyncDirty(true);
+      showToast('Could not sync all data to Firestore. Will retry automatically.', 'error');
       return false;
     } finally {
       setIsSyncingCloud(false);
@@ -1278,12 +1394,15 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
     }
 
     if (options?.immediateCloud) {
+      pendingBgSectionsRef.current.delete(sectionId);
       void runCloudWrite(
         () => saveSectionBackgroundToCloud(sectionId, nextBg),
         `${sectionId} background`
       );
     } else {
+      pendingBgSectionsRef.current.add(sectionId);
       bgSaveTimersRef.current[sectionId] = setTimeout(() => {
+        pendingBgSectionsRef.current.delete(sectionId);
         void runCloudWrite(
           () => saveSectionBackgroundToCloud(sectionId, nextBg),
           `${sectionId} background`

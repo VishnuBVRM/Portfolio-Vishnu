@@ -24,7 +24,7 @@ export const LiveEditBar: React.FC = () => {
           <span className="font-semibold text-slate-900">Authenticated as Engineer & Admin</span>
           <span className="text-slate-400 hidden sm:inline">•</span>
           <span className="text-slate-600 hidden md:inline">
-            Persistent Firestore cloud storage active
+            Auto-sync to Firestore active
           </span>
         </div>
 
@@ -34,10 +34,10 @@ export const LiveEditBar: React.FC = () => {
             disabled={isSyncingCloud}
             onClick={() => void syncAllToCloud()}
             className="flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 disabled:opacity-60"
-            title="Sync all portfolio data and section backgrounds to Firestore"
+            title="Changes auto-sync to Firestore. Click to sync all data immediately."
           >
             <CloudUpload className="w-3.5 h-3.5" />
-            {isSyncingCloud ? 'Syncing…' : 'Sync to Cloud'}
+            {isSyncingCloud ? 'Syncing…' : 'Auto-Sync'}
           </button>
 
           <button

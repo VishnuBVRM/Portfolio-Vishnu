@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { FAVICON_LOGO_ID } from './components/LogoTab';
-import { LiveEditBar } from './components/LiveEditBar';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { SkillsSection } from './components/SkillsSection';
@@ -34,9 +33,6 @@ function PortfolioApp() {
 
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans selection:bg-indigo-100 selection:text-indigo-900">
-
-      {/* Top Banner for authenticated sessions */}
-      <LiveEditBar />
 
       {/* Main Navigation */}
       <Navbar />
