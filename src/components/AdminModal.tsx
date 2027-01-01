@@ -6,6 +6,7 @@ import { compressImageFile } from '../utils/imageCompressor';
 import { GithubLinkTab } from './GithubLinkTab';
 import { GoogleDriveTab } from './GoogleDriveTab';
 import { GmailTab } from './GmailTab';
+import { LanguagesSoftSkillsTab } from './LanguagesSoftSkillsTab';
 import { presetBackgrounds, BackgroundPreset } from '../data/initialData';
 import { Project, SkillHighlight, SkillHighlightColor, SkillHighlightIcon, Experience } from '../types';
 import {
@@ -49,7 +50,8 @@ import {
   ArrowDown,
   Check,
   Image as ImageIcon,
-  HardDrive
+  HardDrive,
+  Languages
 } from 'lucide-react';
 
 export const AdminModal: React.FC = () => {
@@ -687,6 +689,18 @@ export const AdminModal: React.FC = () => {
           >
             <Cpu className="w-3.5 h-3.5" />
             <span>Skills ({skillHighlights.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveAdminTab('languages')}
+            className={`pb-3 px-3 font-semibold transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
+              activeAdminTab === 'languages'
+                ? 'border-indigo-500 text-indigo-700'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Languages className="w-3.5 h-3.5" />
+            <span>Languages & Soft Skills</span>
           </button>
 
           <button
@@ -2010,6 +2024,9 @@ export const AdminModal: React.FC = () => {
               </div>
             </div>
           )}
+
+          {/* LANGUAGES & SOFT SKILLS */}
+          {activeAdminTab === 'languages' && <LanguagesSoftSkillsTab />}
 
           {/* CONTACT DETAILS */}
           {activeAdminTab === 'contact' && (

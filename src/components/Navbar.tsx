@@ -98,10 +98,12 @@ export const Navbar: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           {/* Brand */}
           <div className="flex items-center gap-3">
-            <a href="#overview" className="flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-500 flex items-center justify-center font-mono font-bold text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition">
-                VV
-              </div>
+            <a href="#overview" className="flex items-center gap-2.5 group shrink-0">
+              <img
+                src="/assets/aistudio/502223976-designstyle-winter-l_4ee824af.png"
+                alt="Vishnu"
+                className="h-10 w-auto object-contain group-hover:scale-105 transition"
+              />
               <span className="font-semibold text-slate-800 group-hover:text-slate-950 transition tracking-tight">
                 Portfolio
               </span>

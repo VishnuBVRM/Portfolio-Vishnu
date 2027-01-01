@@ -97,6 +97,7 @@ export type AdminTabType =
   | 'overview'
   | 'projects'
   | 'skills'
+  | 'languages'
   | 'experience'
   | 'education'
   | 'certifications'
