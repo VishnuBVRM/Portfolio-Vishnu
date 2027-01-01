@@ -5,6 +5,7 @@ import {
   Phone,
   Linkedin,
   Github,
+  MessageCircle,
   Edit2,
   Image as ImageIcon
 } from 'lucide-react';
@@ -19,6 +20,7 @@ export const ContactSection: React.FC = () => {
     openBackgroundModal
   } = usePortfolio();
 
+  const whatsappNumber = (profile.whatsapp || '').replace(/\D/g, '');
   const phoneNumber = profile.phone.replace(/\D/g, '');
 
   const bgConfig = sectionBackgrounds['contact'] || {
@@ -45,6 +47,16 @@ export const ContactSection: React.FC = () => {
       icon: Phone,
       external: false,
     },
+    ...(whatsappNumber
+      ? [
+          {
+            label: 'WhatsApp',
+            href: `https://wa.me/${whatsappNumber}`,
+            icon: MessageCircle,
+            external: true,
+          },
+        ]
+      : []),
     {
       label: 'LinkedIn',
       href: profile.linkedinUrl,

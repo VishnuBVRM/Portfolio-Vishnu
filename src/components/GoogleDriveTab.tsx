@@ -64,12 +64,12 @@ const isGoogleWorkspaceNative = (mimeType: string): boolean =>
   mimeType.startsWith('application/vnd.google-apps.');
 
 const renderFileIcon = (item: DriveFileItem) => {
-  if (isFolder(item)) return <Folder className="w-4 h-4 text-amber-400 shrink-0" />;
-  if (item.mimeType.startsWith('image/')) return <ImageIcon className="w-4 h-4 text-cyan-400 shrink-0" />;
+  if (isFolder(item)) return <Folder className="w-4 h-4 text-amber-700 shrink-0" />;
+  if (item.mimeType.startsWith('image/')) return <ImageIcon className="w-4 h-4 text-sky-700 shrink-0" />;
   if (item.mimeType.includes('pdf') || item.mimeType.includes('document') || item.mimeType.includes('text')) {
-    return <FileText className="w-4 h-4 text-indigo-400 shrink-0" />;
+    return <FileText className="w-4 h-4 text-indigo-700 shrink-0" />;
   }
-  return <FileIcon className="w-4 h-4 text-slate-400 shrink-0" />;
+  return <FileIcon className="w-4 h-4 text-slate-600 shrink-0" />;
 };
 
 interface PendingConfirmAction {
@@ -338,19 +338,19 @@ export const GoogleDriveTab: React.FC = () => {
   if (!isConnected) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-4">
-        <div className="max-w-md w-full rounded-2xl bg-slate-950 border border-slate-800 p-8 text-center space-y-5 shadow-xl">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center">
-            <HardDrive className="w-7 h-7 text-indigo-400" />
+        <div className="max-w-md w-full rounded-2xl bg-slate-50 border border-slate-200 p-8 text-center space-y-5 shadow-xl">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center">
+            <HardDrive className="w-7 h-7 text-indigo-700" />
           </div>
           <div className="space-y-2">
-            <h4 className="text-lg font-bold text-white font-mono">Connect Google Drive</h4>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <h4 className="text-lg font-bold text-slate-900 font-mono">Connect Google Drive</h4>
+            <p className="text-xs text-slate-600 leading-relaxed">
               Sign in with Google to browse your Google Drive files, upload resumes and certificates, organize folders, and save portfolio backups directly to your Drive.
             </p>
           </div>
 
           {authNotice && (
-            <div className="p-3 rounded-xl bg-amber-950/50 border border-amber-500/40 text-amber-200 text-xs text-left leading-relaxed">
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs text-left leading-relaxed">
               {authNotice}
             </div>
           )}
@@ -362,7 +362,7 @@ export const GoogleDriveTab: React.FC = () => {
             className="w-full h-11 px-4 rounded-lg bg-white hover:bg-slate-100 disabled:opacity-70 text-[#1f1f1f] border border-[#747775] font-medium text-sm transition flex items-center justify-center gap-3 shadow-sm cursor-pointer"
           >
             {isConnecting ? (
-              <Loader2 className="w-4 h-4 animate-spin text-slate-600" />
+              <Loader2 className="w-4 h-4 animate-spin text-slate-500" />
             ) : (
               <svg
                 version="1.1"
@@ -403,13 +403,13 @@ export const GoogleDriveTab: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Header Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
-          <h4 className="text-base font-bold text-white font-mono flex items-center gap-2">
-            <HardDrive className="w-4 h-4 text-cyan-400" />
+          <h4 className="text-base font-bold text-slate-900 font-mono flex items-center gap-2">
+            <HardDrive className="w-4 h-4 text-sky-700" />
             <span>Google Drive Storage</span>
           </h4>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             {driveEmail ? `Connected as ${driveEmail}` : 'Google Drive connected'}
           </p>
         </div>
@@ -419,7 +419,7 @@ export const GoogleDriveTab: React.FC = () => {
             type="button"
             disabled={isBackingUp}
             onClick={() => void handleBackupPortfolio()}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-slate-950 font-bold text-xs transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-xs transition"
           >
             <DatabaseBackup className="w-3.5 h-3.5" />
             <span>{isBackingUp ? 'Backing up…' : 'Backup Portfolio JSON'}</span>
@@ -429,7 +429,7 @@ export const GoogleDriveTab: React.FC = () => {
             type="button"
             disabled={isUploading}
             onClick={() => uploadInputRef.current?.click()}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-xs font-semibold transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-semibold transition"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>{isUploading ? 'Uploading…' : 'Upload File'}</span>
@@ -444,16 +444,16 @@ export const GoogleDriveTab: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowFolderPrompt((v) => !v)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition border border-slate-700"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition border border-slate-300"
           >
-            <FolderPlus className="w-3.5 h-3.5 text-amber-400" />
+            <FolderPlus className="w-3.5 h-3.5 text-amber-700" />
             <span>New Folder</span>
           </button>
 
           <button
             type="button"
             onClick={handleDisconnect}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 text-xs font-semibold transition border border-slate-800"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-rose-100 text-slate-600 hover:text-rose-800 text-xs font-semibold transition border border-slate-200"
             title="Disconnect Google Drive"
           >
             <LogOut className="w-3.5 h-3.5" />
@@ -464,14 +464,14 @@ export const GoogleDriveTab: React.FC = () => {
 
       {/* Inline Backup Confirmation Banner */}
       {lastBackupLink && (
-        <div className="p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/40 text-emerald-200 text-xs flex flex-wrap items-center justify-between gap-2">
+        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex flex-wrap items-center justify-between gap-2">
           <span>Saved backup "{lastBackupLink.name}" to your Google Drive.</span>
           {lastBackupLink.url && (
             <a
               href={lastBackupLink.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-emerald-300 hover:underline"
+              className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"
             >
               <span>Open in Drive</span>
               <ExternalLink className="w-3 h-3" />
@@ -484,7 +484,7 @@ export const GoogleDriveTab: React.FC = () => {
       {showFolderPrompt && (
         <form
           onSubmit={(e) => void handleCreateFolderSubmit(e)}
-          className="p-3 rounded-xl bg-slate-950 border border-amber-500/30 flex flex-wrap items-center gap-2"
+          className="p-3 rounded-xl bg-slate-50 border border-amber-200 flex flex-wrap items-center gap-2"
         >
           <input
             type="text"
@@ -493,7 +493,7 @@ export const GoogleDriveTab: React.FC = () => {
             placeholder="New folder name"
             value={newFolderName}
             onChange={(e) => setNewFolderName(e.target.value)}
-            className="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs focus:border-amber-400 focus:outline-none"
+            className="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs focus:border-amber-400 focus:outline-none"
           />
           <button
             type="submit"
@@ -508,7 +508,7 @@ export const GoogleDriveTab: React.FC = () => {
               setShowFolderPrompt(false);
               setNewFolderName('');
             }}
-            className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold"
+            className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold"
           >
             Cancel
           </button>
@@ -517,21 +517,21 @@ export const GoogleDriveTab: React.FC = () => {
 
       {/* Breadcrumbs & Search */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1 text-xs font-mono text-slate-400">
+        <div className="flex flex-wrap items-center gap-1 text-xs font-mono text-slate-600">
           <button
             type="button"
             onClick={() => setFolderStack([])}
-            className="hover:text-white transition font-semibold"
+            className="hover:text-slate-900 transition font-semibold"
           >
             My Drive
           </button>
           {folderStack.map((crumb, idx) => (
             <React.Fragment key={crumb.id}>
-              <span className="text-slate-600">/</span>
+              <span className="text-slate-500">/</span>
               <button
                 type="button"
                 onClick={() => setFolderStack(folderStack.slice(0, idx + 1))}
-                className="hover:text-white transition truncate max-w-[160px]"
+                className="hover:text-slate-900 transition truncate max-w-[160px]"
               >
                 {crumb.name}
               </button>
@@ -547,7 +547,7 @@ export const GoogleDriveTab: React.FC = () => {
               placeholder="Search Drive files…"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="pl-8 pr-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500 focus:outline-none w-48 sm:w-56"
+              className="pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:border-indigo-500 focus:outline-none w-48 sm:w-56"
             />
           </div>
           {activeSearch && (
@@ -557,7 +557,7 @@ export const GoogleDriveTab: React.FC = () => {
                 setSearchInput('');
                 setActiveSearch('');
               }}
-              className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white"
+              className="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:text-slate-900"
               title="Clear search"
             >
               <X className="w-3.5 h-3.5" />
@@ -566,7 +566,7 @@ export const GoogleDriveTab: React.FC = () => {
           <button
             type="button"
             onClick={() => void fetchFiles()}
-            className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 hover:text-white"
+            className="p-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 hover:text-slate-900"
             title="Refresh"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoadingFiles ? 'animate-spin' : ''}`} />
@@ -576,12 +576,12 @@ export const GoogleDriveTab: React.FC = () => {
 
       {/* Inline Error */}
       {errorMessage && (
-        <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-200 text-xs flex items-center justify-between gap-2">
+        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-2">
           <span>{errorMessage}</span>
           <button
             type="button"
             onClick={() => void fetchFiles()}
-            className="px-2.5 py-1 rounded bg-rose-900/70 hover:bg-rose-800 text-white font-semibold shrink-0"
+            className="px-2.5 py-1 rounded bg-rose-100 hover:bg-rose-200 text-slate-900 font-semibold shrink-0"
           >
             Retry
           </button>
@@ -589,17 +589,17 @@ export const GoogleDriveTab: React.FC = () => {
       )}
 
       {/* Files Table */}
-      <div className="rounded-xl border border-slate-800 bg-slate-950 overflow-hidden">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
         {isLoadingFiles ? (
           <div className="p-4 space-y-2.5">
             {[0, 1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-10 rounded-lg bg-slate-900/80 animate-pulse" />
+              <div key={i} className="h-10 rounded-lg bg-white/90 animate-pulse" />
             ))}
           </div>
         ) : files.length === 0 ? (
           <div className="py-12 px-4 text-center space-y-2">
-            <Folder className="w-8 h-8 text-slate-600 mx-auto" />
-            <p className="text-sm font-semibold text-slate-300">
+            <Folder className="w-8 h-8 text-slate-500 mx-auto" />
+            <p className="text-sm font-semibold text-slate-700">
               {activeSearch ? 'No files match your search' : 'No files in this folder yet'}
             </p>
             <p className="text-xs text-slate-500">
@@ -610,16 +610,16 @@ export const GoogleDriveTab: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-800 text-[10px] font-mono uppercase tracking-wider text-slate-400 bg-slate-900/60">
+                <tr className="border-b border-slate-200 text-[10px] font-mono uppercase tracking-wider text-slate-600 bg-slate-50">
                   <th className="py-2.5 px-4">Name</th>
                   <th className="py-2.5 px-3 hidden sm:table-cell">Modified</th>
                   <th className="py-2.5 px-3 hidden md:table-cell">Size</th>
                   <th className="py-2.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-slate-200">
                 {files.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-900/50 transition text-xs">
+                  <tr key={item.id} className="hover:bg-slate-50 transition text-xs">
                     <td className="py-2.5 px-4">
                       {isFolder(item) ? (
                         <button
@@ -627,13 +627,13 @@ export const GoogleDriveTab: React.FC = () => {
                           onClick={() =>
                             setFolderStack((prev) => [...prev, { id: item.id, name: item.name }])
                           }
-                          className="flex items-center gap-2.5 text-left font-medium text-white hover:text-amber-300 transition"
+                          className="flex items-center gap-2.5 text-left font-medium text-slate-900 hover:text-amber-900 transition"
                         >
                           {renderFileIcon(item)}
                           <span className="truncate max-w-[260px]">{item.name}</span>
                         </button>
                       ) : (
-                        <div className="flex items-center gap-2.5 text-slate-200">
+                        <div className="flex items-center gap-2.5 text-slate-800">
                           {renderFileIcon(item)}
                           <span className="truncate max-w-[260px]" title={item.name}>
                             {item.name}
@@ -641,10 +641,10 @@ export const GoogleDriveTab: React.FC = () => {
                         </div>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-400 hidden sm:table-cell whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-slate-600 hidden sm:table-cell whitespace-nowrap">
                       {formatModifiedDate(item.modifiedTime)}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-400 font-mono hidden md:table-cell whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-slate-600 font-mono hidden md:table-cell whitespace-nowrap">
                       {isFolder(item) ? 'Folder' : formatBytes(item.size)}
                     </td>
                     <td className="py-2.5 px-4">
@@ -654,7 +654,7 @@ export const GoogleDriveTab: React.FC = () => {
                             href={item.webViewLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-slate-800"
+                            className="p-1.5 rounded-lg text-slate-600 hover:text-sky-800 hover:bg-slate-200"
                             title="Open in Google Drive"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -664,7 +664,7 @@ export const GoogleDriveTab: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => void handleDownload(item)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-300 hover:bg-slate-800"
+                            className="p-1.5 rounded-lg text-slate-600 hover:text-emerald-800 hover:bg-slate-200"
                             title="Download"
                           >
                             <Download className="w-3.5 h-3.5" />
@@ -676,7 +676,7 @@ export const GoogleDriveTab: React.FC = () => {
                             setRenameTarget(item);
                             setRenameValue(item.name);
                           }}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                          className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200"
                           title="Rename"
                         >
                           <Pencil className="w-3.5 h-3.5" />
@@ -684,7 +684,7 @@ export const GoogleDriveTab: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setPendingConfirm({ type: 'delete', file: item })}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800"
+                          className="p-1.5 rounded-lg text-slate-600 hover:text-rose-700 hover:bg-slate-200"
                           title="Delete"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -705,7 +705,7 @@ export const GoogleDriveTab: React.FC = () => {
             type="button"
             disabled={isLoadingMore}
             onClick={() => void fetchFiles({ pageToken: nextPageToken, append: true })}
-            className="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700"
+            className="px-4 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-300"
           >
             {isLoadingMore ? 'Loading…' : 'Load more files'}
           </button>
@@ -714,7 +714,7 @@ export const GoogleDriveTab: React.FC = () => {
 
       {/* Rename Input Modal */}
       {renameTarget && !pendingConfirm && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/80 p-4">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/45 p-4">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -725,28 +725,28 @@ export const GoogleDriveTab: React.FC = () => {
               }
               setPendingConfirm({ type: 'rename', file: renameTarget, newName: trimmed });
             }}
-            className="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4 shadow-2xl"
+            className="w-full max-w-sm rounded-2xl bg-white border border-slate-300 p-5 space-y-4 shadow-2xl"
           >
-            <h5 className="text-sm font-bold text-white font-mono">Rename File</h5>
+            <h5 className="text-sm font-bold text-slate-900 font-mono">Rename File</h5>
             <input
               type="text"
               required
               autoFocus
               value={renameValue}
               onChange={(e) => setRenameValue(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs focus:border-indigo-500 focus:outline-none"
+              className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:border-indigo-500 focus:outline-none"
             />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setRenameTarget(null)}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold"
+                className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+                className="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold"
               >
                 Continue
               </button>
@@ -757,25 +757,25 @@ export const GoogleDriveTab: React.FC = () => {
 
       {/* Explicit Confirmation Dialog for Destructive / Mutating Operations */}
       {pendingConfirm && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/80 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/45 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-slate-300 p-6 space-y-4 shadow-2xl">
             <div className="flex items-start gap-3">
               <div
                 className={`p-2 rounded-xl shrink-0 ${
                   pendingConfirm.type === 'delete'
-                    ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
-                    : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                    ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                    : 'bg-amber-50 text-amber-700 border border-amber-200'
                 }`}
               >
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h5 className="text-sm font-bold text-white font-mono">
+                <h5 className="text-sm font-bold text-slate-900 font-mono">
                   {pendingConfirm.type === 'delete'
                     ? 'Delete from Google Drive?'
                     : 'Rename in Google Drive?'}
                 </h5>
-                <p className="text-xs text-slate-300 leading-relaxed">
+                <p className="text-xs text-slate-700 leading-relaxed">
                   {pendingConfirm.type === 'delete'
                     ? `Are you sure you want to permanently delete "${pendingConfirm.file.name}" from your Google Drive? This action cannot be undone.`
                     : `Rename "${pendingConfirm.file.name}" to "${pendingConfirm.newName}" in your Google Drive?`}
@@ -788,7 +788,7 @@ export const GoogleDriveTab: React.FC = () => {
                 type="button"
                 disabled={isExecutingAction}
                 onClick={() => setPendingConfirm(null)}
-                className="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold"
+                className="px-4 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold"
               >
                 Cancel
               </button>
@@ -798,8 +798,8 @@ export const GoogleDriveTab: React.FC = () => {
                 onClick={() => void handleConfirmAction()}
                 className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
                   pendingConfirm.type === 'delete'
-                    ? 'bg-rose-600 hover:bg-rose-500 text-white'
-                    : 'bg-indigo-600 hover:bg-indigo-500 text-white'
+                    ? 'bg-rose-600 hover:bg-rose-700 text-white'
+                    : 'bg-indigo-600 hover:bg-indigo-700 text-white'
                 }`}
               >
                 {isExecutingAction

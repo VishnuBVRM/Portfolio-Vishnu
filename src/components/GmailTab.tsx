@@ -231,19 +231,19 @@ export const GmailTab: React.FC = () => {
   if (!isConnected) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-4">
-        <div className="max-w-md w-full rounded-2xl bg-slate-950 border border-slate-800 p-8 text-center space-y-5 shadow-xl">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center">
-            <Mail className="w-7 h-7 text-rose-400" />
+        <div className="max-w-md w-full rounded-2xl bg-slate-50 border border-slate-200 p-8 text-center space-y-5 shadow-xl">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center">
+            <Mail className="w-7 h-7 text-rose-700" />
           </div>
           <div className="space-y-2">
-            <h4 className="text-lg font-bold text-white font-mono">Connect Gmail</h4>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <h4 className="text-lg font-bold text-slate-900 font-mono">Connect Gmail</h4>
+            <p className="text-xs text-slate-600 leading-relaxed">
               Sign in with Google to view your inbox, search recruiter messages, send replies, and organize mail directly from your portfolio admin dashboard.
             </p>
           </div>
 
           {authNotice && (
-            <div className="p-3 rounded-xl bg-amber-950/50 border border-amber-500/40 text-amber-200 text-xs text-left leading-relaxed">
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs text-left leading-relaxed">
               {authNotice}
             </div>
           )}
@@ -255,7 +255,7 @@ export const GmailTab: React.FC = () => {
             className="w-full h-11 px-4 rounded-lg bg-white hover:bg-slate-100 disabled:opacity-70 text-[#1f1f1f] border border-[#747775] font-medium text-sm transition flex items-center justify-center gap-3 shadow-sm cursor-pointer"
           >
             {isConnecting ? (
-              <Loader2 className="w-4 h-4 animate-spin text-slate-600" />
+              <Loader2 className="w-4 h-4 animate-spin text-slate-500" />
             ) : (
               <svg
                 version="1.1"
@@ -296,13 +296,13 @@ export const GmailTab: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Header Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
-          <h4 className="text-base font-bold text-white font-mono flex items-center gap-2">
-            <Mail className="w-4 h-4 text-rose-400" />
+          <h4 className="text-base font-bold text-slate-900 font-mono flex items-center gap-2">
+            <Mail className="w-4 h-4 text-rose-700" />
             <span>Gmail Workspace</span>
           </h4>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             {accountEmail ? `Connected as ${accountEmail}` : 'Gmail connected'}
           </p>
         </div>
@@ -314,7 +314,7 @@ export const GmailTab: React.FC = () => {
               setSelectedDetail(null);
               setIsComposing(true);
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition"
           >
             <PenSquare className="w-3.5 h-3.5" />
             <span>Compose</span>
@@ -323,7 +323,7 @@ export const GmailTab: React.FC = () => {
           <button
             type="button"
             onClick={handleDisconnect}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 text-xs font-semibold transition border border-slate-800"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-rose-100 text-slate-600 hover:text-rose-800 text-xs font-semibold transition border border-slate-200"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Disconnect</span>
@@ -334,7 +334,7 @@ export const GmailTab: React.FC = () => {
       {/* Filters & Search */}
       {!isComposing && !selectedDetail && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-950 border border-slate-800">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-50 border border-slate-200">
             {(['INBOX', 'SENT', 'ALL'] as LabelFilter[]).map((label) => (
               <button
                 key={label}
@@ -343,7 +343,7 @@ export const GmailTab: React.FC = () => {
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
                   labelFilter === label
                     ? 'bg-indigo-600 text-white'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {label === 'INBOX' ? 'Inbox' : label === 'SENT' ? 'Sent' : 'All Mail'}
@@ -365,7 +365,7 @@ export const GmailTab: React.FC = () => {
                 placeholder="Search Gmail…"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                className="pl-8 pr-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500 focus:outline-none w-48 sm:w-56"
+                className="pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:border-indigo-500 focus:outline-none w-48 sm:w-56"
               />
             </div>
             {activeQuery && (
@@ -375,7 +375,7 @@ export const GmailTab: React.FC = () => {
                   setSearchInput('');
                   setActiveQuery('');
                 }}
-                className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white"
+                className="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:text-slate-900"
                 title="Clear search"
               >
                 <X className="w-3.5 h-3.5" />
@@ -384,7 +384,7 @@ export const GmailTab: React.FC = () => {
             <button
               type="button"
               onClick={() => void fetchMessages()}
-              className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 hover:text-white"
+              className="p-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 hover:text-slate-900"
               title="Refresh"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoadingList ? 'animate-spin' : ''}`} />
@@ -394,12 +394,12 @@ export const GmailTab: React.FC = () => {
       )}
 
       {errorMessage && (
-        <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-200 text-xs flex items-center justify-between gap-2">
+        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-2">
           <span>{errorMessage}</span>
           <button
             type="button"
             onClick={() => void fetchMessages()}
-            className="px-2.5 py-1 rounded bg-rose-900/70 hover:bg-rose-800 text-white font-semibold shrink-0"
+            className="px-2.5 py-1 rounded bg-rose-100 hover:bg-rose-200 text-slate-900 font-semibold shrink-0"
           >
             Retry
           </button>
@@ -410,52 +410,52 @@ export const GmailTab: React.FC = () => {
       {isComposing ? (
         <form
           onSubmit={handleComposeSubmit}
-          className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4"
+          className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4"
         >
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-            <h5 className="text-sm font-bold text-white font-mono">New Email</h5>
+          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+            <h5 className="text-sm font-bold text-slate-900 font-mono">New Email</h5>
             <button
               type="button"
               onClick={() => setIsComposing(false)}
-              className="text-xs text-slate-400 hover:text-white"
+              className="text-xs text-slate-600 hover:text-slate-900"
             >
               Cancel
             </button>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1">To</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">To</label>
             <input
               type="email"
               required
               placeholder="recipient@example.com"
               value={draftTo}
               onChange={(e) => setDraftTo(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs focus:border-indigo-500 focus:outline-none"
+              className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs focus:border-indigo-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1">Subject</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
             <input
               type="text"
               required
               placeholder="Email subject"
               value={draftSubject}
               onChange={(e) => setDraftSubject(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs focus:border-indigo-500 focus:outline-none"
+              className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs focus:border-indigo-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1">Message</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Message</label>
             <textarea
               rows={8}
               required
               placeholder="Write your message…"
               value={draftBody}
               onChange={(e) => setDraftBody(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs focus:border-indigo-500 focus:outline-none resize-y"
+              className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs focus:border-indigo-500 focus:outline-none resize-y"
             />
           </div>
 
@@ -463,13 +463,13 @@ export const GmailTab: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsComposing(false)}
-              className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold"
+              className="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5"
+              className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Review &amp; Send</span>
@@ -477,17 +477,17 @@ export const GmailTab: React.FC = () => {
           </div>
         </form>
       ) : isLoadingDetail ? (
-        <div className="p-8 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center gap-2 text-xs text-slate-400">
+        <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center gap-2 text-xs text-slate-600">
           <Loader2 className="w-4 h-4 animate-spin" />
           <span>Loading message…</span>
         </div>
       ) : selectedDetail ? (
-        <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
             <button
               type="button"
               onClick={() => setSelectedDetail(null)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-400 hover:text-indigo-300"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 hover:text-indigo-800"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to list</span>
@@ -495,7 +495,7 @@ export const GmailTab: React.FC = () => {
             <button
               type="button"
               onClick={() => setPendingConfirm({ type: 'trash', message: selectedDetail })}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border border-rose-500/30 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Move to Trash</span>
@@ -503,13 +503,13 @@ export const GmailTab: React.FC = () => {
           </div>
 
           <div className="space-y-1">
-            <h5 className="text-base font-bold text-white">{selectedDetail.subject}</h5>
-            <div className="text-xs text-slate-400">
-              <span className="font-semibold text-slate-300">From:</span> {selectedDetail.from}
+            <h5 className="text-base font-bold text-slate-900">{selectedDetail.subject}</h5>
+            <div className="text-xs text-slate-600">
+              <span className="font-semibold text-slate-700">From:</span> {selectedDetail.from}
             </div>
             {selectedDetail.to && (
-              <div className="text-xs text-slate-400">
-                <span className="font-semibold text-slate-300">To:</span> {selectedDetail.to}
+              <div className="text-xs text-slate-600">
+                <span className="font-semibold text-slate-700">To:</span> {selectedDetail.to}
               </div>
             )}
             <div className="text-[11px] text-slate-500 font-mono">
@@ -517,23 +517,23 @@ export const GmailTab: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-200 whitespace-pre-wrap break-words leading-relaxed max-h-[380px] overflow-y-auto">
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 whitespace-pre-wrap break-words leading-relaxed max-h-[380px] overflow-y-auto">
             {selectedDetail.bodyText}
           </div>
         </div>
       ) : (
         /* Messages List */
-        <div className="rounded-xl border border-slate-800 bg-slate-950 overflow-hidden">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
           {isLoadingList ? (
             <div className="p-4 space-y-2.5">
               {[0, 1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-14 rounded-lg bg-slate-900/80 animate-pulse" />
+                <div key={i} className="h-14 rounded-lg bg-white/90 animate-pulse" />
               ))}
             </div>
           ) : messages.length === 0 ? (
             <div className="py-12 px-4 text-center space-y-2">
-              <Inbox className="w-8 h-8 text-slate-600 mx-auto" />
-              <p className="text-sm font-semibold text-slate-300">
+              <Inbox className="w-8 h-8 text-slate-500 mx-auto" />
+              <p className="text-sm font-semibold text-slate-700">
                 {activeQuery ? 'No emails match your search' : 'No messages found'}
               </p>
               <p className="text-xs text-slate-500">
@@ -541,11 +541,11 @@ export const GmailTab: React.FC = () => {
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-800/70">
+            <div className="divide-y divide-slate-200">
               {messages.map((msg) => (
                 <div
                   key={msg.id}
-                  className="p-3.5 hover:bg-slate-900/60 transition flex items-start justify-between gap-3"
+                  className="p-3.5 hover:bg-slate-100 transition flex items-start justify-between gap-3"
                 >
                   <button
                     type="button"
@@ -555,7 +555,7 @@ export const GmailTab: React.FC = () => {
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={`text-xs truncate ${
-                          msg.isUnread ? 'font-bold text-white' : 'font-medium text-slate-300'
+                          msg.isUnread ? 'font-bold text-slate-900' : 'font-medium text-slate-700'
                         }`}
                       >
                         {msg.from}
@@ -566,7 +566,7 @@ export const GmailTab: React.FC = () => {
                     </div>
                     <div
                       className={`text-xs truncate ${
-                        msg.isUnread ? 'font-semibold text-indigo-300' : 'text-slate-200'
+                        msg.isUnread ? 'font-semibold text-indigo-700' : 'text-slate-800'
                       }`}
                     >
                       {msg.subject}
@@ -577,7 +577,7 @@ export const GmailTab: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setPendingConfirm({ type: 'trash', message: msg })}
-                    className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800 shrink-0"
+                    className="p-1.5 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-slate-200 shrink-0"
                     title="Move to Trash"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -595,7 +595,7 @@ export const GmailTab: React.FC = () => {
             type="button"
             disabled={isLoadingMore}
             onClick={() => void fetchMessages({ pageToken: nextPageToken, append: true })}
-            className="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700"
+            className="px-4 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-300"
           >
             {isLoadingMore ? 'Loading…' : 'Load more messages'}
           </button>
@@ -604,25 +604,25 @@ export const GmailTab: React.FC = () => {
 
       {/* Explicit Confirmation Dialog for Sending or Trashing Emails */}
       {pendingConfirm && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/80 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/45 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-slate-300 p-6 space-y-4 shadow-2xl">
             <div className="flex items-start gap-3">
               <div
                 className={`p-2 rounded-xl shrink-0 ${
                   pendingConfirm.type === 'trash'
-                    ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
-                    : 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30'
+                    ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                    : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
                 }`}
               >
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h5 className="text-sm font-bold text-white font-mono">
+                <h5 className="text-sm font-bold text-slate-900 font-mono">
                   {pendingConfirm.type === 'send'
                     ? 'Send Email via Gmail?'
                     : 'Move Email to Trash?'}
                 </h5>
-                <p className="text-xs text-slate-300 leading-relaxed">
+                <p className="text-xs text-slate-700 leading-relaxed">
                   {pendingConfirm.type === 'send' && pendingConfirm.draft
                     ? `Send "${pendingConfirm.draft.subject}" to ${pendingConfirm.draft.to} from your connected Gmail account?`
                     : `Move "${pendingConfirm.message?.subject || 'this message'}" to your Gmail Trash?`}
@@ -635,7 +635,7 @@ export const GmailTab: React.FC = () => {
                 type="button"
                 disabled={isExecuting}
                 onClick={() => setPendingConfirm(null)}
-                className="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold"
+                className="px-4 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold"
               >
                 Cancel
               </button>
@@ -645,8 +645,8 @@ export const GmailTab: React.FC = () => {
                 onClick={() => void handleConfirmAction()}
                 className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
                   pendingConfirm.type === 'trash'
-                    ? 'bg-rose-600 hover:bg-rose-500 text-white'
-                    : 'bg-indigo-600 hover:bg-indigo-500 text-white'
+                    ? 'bg-rose-600 hover:bg-rose-700 text-white'
+                    : 'bg-indigo-600 hover:bg-indigo-700 text-white'
                 }`}
               >
                 {isExecuting

@@ -268,7 +268,7 @@ export const AdminModal: React.FC = () => {
   const contactFromProfile = () => ({
     email: profile.email || '',
     phone: profile.phone || '',
-    whatsapp: profile.whatsapp || profile.phone || '',
+    whatsapp: profile.whatsapp || '',
     linkedinUrl: profile.linkedinUrl || '',
     githubUrl: profile.githubUrl || '',
   });
@@ -313,7 +313,7 @@ export const AdminModal: React.FC = () => {
     updateProfile({
       email: f.email,
       phone: f.phone,
-      whatsapp: f.whatsapp || f.phone,
+      whatsapp: f.whatsapp,
       linkedinUrl: f.linkedinUrl,
       githubUrl: f.githubUrl,
     });
@@ -611,23 +611,23 @@ export const AdminModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md overflow-y-auto no-print">
-      <div className="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-6xl w-full my-auto shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/45 backdrop-blur-md overflow-y-auto no-print">
+      <div className="bg-white border border-slate-200 rounded-2xl max-w-6xl w-full my-auto shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         
         {/* Dashboard Top Header */}
-        <div className="p-5 bg-gradient-to-r from-slate-950 via-indigo-950/60 to-slate-950 border-b border-slate-800 flex items-center justify-between gap-4 shrink-0">
+        <div className="p-5 bg-gradient-to-r from-white via-indigo-50/70 to-slate-50 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
-              <ShieldCheck className="w-6 h-6 text-emerald-400" />
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-700">
+              <ShieldCheck className="w-6 h-6 text-emerald-700" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-bold text-white">Engineering Admin & Dashboard</h3>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <h3 className="text-lg font-bold text-slate-900">Engineering Admin & Dashboard</h3>
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
                   Live Persistence
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-600">
                 Manage projects, skills, resume credentials, and certifications
               </p>
             </div>
@@ -636,14 +636,14 @@ export const AdminModal: React.FC = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={logout}
-              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-rose-300 text-xs font-medium transition flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-rose-800 text-xs font-medium transition flex items-center gap-1.5"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Log Out</span>
             </button>
             <button
               onClick={() => setIsAdminModalOpen(false)}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+              className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition"
               aria-label="Close"
             >
               <X className="w-5 h-5" />
@@ -652,13 +652,13 @@ export const AdminModal: React.FC = () => {
         </div>
 
         {/* Dashboard Navigation Tabs */}
-        <div className="flex items-center gap-1 px-6 pt-2 bg-slate-950 border-b border-slate-800 overflow-x-auto shrink-0 font-mono text-xs">
+        <div className="flex items-center gap-1 px-6 pt-2 bg-slate-50 border-b border-slate-200 overflow-x-auto shrink-0 font-mono text-xs">
           <button
             onClick={() => setActiveAdminTab('overview')}
             className={`pb-3 px-3 font-semibold transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
               activeAdminTab === 'overview'
-                ? 'border-indigo-500 text-indigo-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-indigo-500 text-indigo-700'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <LayoutDashboard className="w-3.5 h-3.5" />
@@ -669,8 +669,8 @@ export const AdminModal: React.FC = () => {
             onClick={() => setActiveAdminTab('projects')}
             className={`pb-3 px-3 font-semibold transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
               activeAdminTab === 'projects'
-                ? 'border-indigo-500 text-indigo-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-indigo-500 text-indigo-700'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -681,8 +681,8 @@ export const AdminModal: React.FC = () => {
             onClick={() => setActiveAdminTab('skills')}
             className={`pb-3 px-3 font-semibold transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
               activeAdminTab === 'skills'
-                ? 'border-indigo-500 text-indigo-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-indigo-500 text-indigo-700'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <Cpu className="w-3.5 h-3.5" />
@@ -693,8 +693,8 @@ export const AdminModal: React.FC = () => {
             onClick={() => setActiveAdminTab('experience')}
             className={`pb-3 px-3 font-semibold transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
               activeAdminTab === 'experience'
-                ? 'border-indigo-500 text-indigo-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-indigo-500 text-indigo-700'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <Briefcase className="w-3.5 h-3.5" />
@@ -705,8 +705,8 @@ export const AdminModal: React.FC = () => {
             onClick={() => setActiveAdminTab('education')}
             className={`pb-3 px-3 font-semibold transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
               activeAdminTab === 'education'
-                ? 'border-indigo-500 text-indigo-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-indigo-500 text-indigo-700'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <GraduationCap className="w-3.5 h-3.5" />
@@ -717,8 +717,8 @@ export const AdminModal: React.FC = () => {
             onClick={() => setActiveAdminTab('certifications')}
             className={`pb-3 px-3 font-semibold transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
               activeAdminTab === 'certifications'
-                ? 'border-indigo-500 text-indigo-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-indigo-500 text-indigo-700'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <Award className="w-3.5 h-3.5" />
@@ -729,8 +729,8 @@ export const AdminModal: React.FC = () => {
             onClick={() => setActiveAdminTab('contact')}
             className={`pb-3 px-3 font-semibold transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
               activeAdminTab === 'contact'
-                ? 'border-indigo-500 text-indigo-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-indigo-500 text-indigo-700'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <Phone className="w-3.5 h-3.5" />
@@ -741,8 +741,8 @@ export const AdminModal: React.FC = () => {
             onClick={() => setActiveAdminTab('profile')}
             className={`pb-3 px-3 font-semibold transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
               activeAdminTab === 'profile'
-                ? 'border-indigo-500 text-indigo-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-indigo-500 text-indigo-700'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <User className="w-3.5 h-3.5" />
@@ -753,8 +753,8 @@ export const AdminModal: React.FC = () => {
             onClick={() => setActiveAdminTab('navbar')}
             className={`pb-3 px-3 font-semibold transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
               activeAdminTab === 'navbar'
-                ? 'border-indigo-500 text-indigo-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-indigo-500 text-indigo-700'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <Menu className="w-3.5 h-3.5" />
@@ -765,8 +765,8 @@ export const AdminModal: React.FC = () => {
             onClick={() => setActiveAdminTab('backgrounds')}
             className={`pb-3 px-3 font-semibold transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
               activeAdminTab === 'backgrounds'
-                ? 'border-indigo-500 text-indigo-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-indigo-500 text-indigo-700'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <Palette className="w-3.5 h-3.5" />
@@ -777,8 +777,8 @@ export const AdminModal: React.FC = () => {
             onClick={() => setActiveAdminTab('drive')}
             className={`pb-3 px-3 font-semibold transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
               activeAdminTab === 'drive'
-                ? 'border-cyan-500 text-cyan-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-sky-600 text-sky-700'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <HardDrive className="w-3.5 h-3.5" />
@@ -789,8 +789,8 @@ export const AdminModal: React.FC = () => {
             onClick={() => setActiveAdminTab('gmail')}
             className={`pb-3 px-3 font-semibold transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
               activeAdminTab === 'gmail'
-                ? 'border-rose-500 text-rose-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-rose-500 text-rose-700'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <Mail className="w-3.5 h-3.5" />
@@ -805,29 +805,29 @@ export const AdminModal: React.FC = () => {
           {activeAdminTab === 'overview' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
-                  <div className="text-xs text-slate-400 font-mono">PUBLISHED PROJECTS</div>
-                  <div className="text-2xl font-bold text-white mt-1 font-mono">{projects.length}</div>
-                  <div className="text-[11px] text-indigo-400 mt-1">Spring Boot 4.1.1 & Angular</div>
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div className="text-xs text-slate-600 font-mono">PUBLISHED PROJECTS</div>
+                  <div className="text-2xl font-bold text-slate-900 mt-1 font-mono">{projects.length}</div>
+                  <div className="text-[11px] text-indigo-700 mt-1">Spring Boot 4.1.1 & Angular</div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
-                  <div className="text-xs text-slate-400 font-mono">SKILL HIGHLIGHT CARDS</div>
-                  <div className="text-2xl font-bold text-white mt-1 font-mono">{skillHighlights.length}</div>
-                  <div className="text-[11px] text-cyan-400 mt-1">Featured Skills Dashboard Cards</div>
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div className="text-xs text-slate-600 font-mono">SKILL HIGHLIGHT CARDS</div>
+                  <div className="text-2xl font-bold text-slate-900 mt-1 font-mono">{skillHighlights.length}</div>
+                  <div className="text-[11px] text-sky-700 mt-1">Featured Skills Dashboard Cards</div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
-                  <div className="text-xs text-slate-400 font-mono">EXPERIENCE LEVEL</div>
-                  <div className="text-2xl font-bold text-white mt-1 font-mono">{profile.yearsExperience}+ Years</div>
-                  <div className="text-[11px] text-amber-400 mt-1">Senior / Lead Architect</div>
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div className="text-xs text-slate-600 font-mono">EXPERIENCE LEVEL</div>
+                  <div className="text-2xl font-bold text-slate-900 mt-1 font-mono">{profile.yearsExperience}+ Years</div>
+                  <div className="text-[11px] text-amber-700 mt-1">Senior / Lead Architect</div>
                 </div>
               </div>
 
               {/* Quick Actions Card */}
-              <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
-                <h4 className="text-sm font-bold text-white font-mono flex items-center gap-2">
-                  <Cpu className="w-4 h-4 text-indigo-400" />
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                <h4 className="text-sm font-bold text-slate-900 font-mono flex items-center gap-2">
+                  <Cpu className="w-4 h-4 text-indigo-700" />
                   <span>Quick Management Shortcuts</span>
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -836,12 +836,12 @@ export const AdminModal: React.FC = () => {
                       setActiveAdminTab('projects');
                       startCreateProject();
                     }}
-                    className="p-3.5 rounded-xl bg-slate-900 hover:bg-slate-850 border border-slate-800 text-left transition group"
+                    className="p-3.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-left transition group"
                   >
-                    <div className="font-semibold text-xs text-white group-hover:text-indigo-300">
+                    <div className="font-semibold text-xs text-slate-900 group-hover:text-indigo-700">
                       + Add New Project
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
+                    <div className="text-[11px] text-slate-600 mt-0.5">
                       Showcase a new service or architecture
                     </div>
                   </button>
@@ -851,12 +851,12 @@ export const AdminModal: React.FC = () => {
                       setActiveAdminTab('skills');
                       startCreateHighlight();
                     }}
-                    className="p-3.5 rounded-xl bg-slate-900 hover:bg-slate-850 border border-slate-800 text-left transition group"
+                    className="p-3.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-left transition group"
                   >
-                    <div className="font-semibold text-xs text-white group-hover:text-violet-300">
+                    <div className="font-semibold text-xs text-slate-900 group-hover:text-violet-700">
                       + Add Highlight Card
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
+                    <div className="text-[11px] text-slate-600 mt-0.5">
                       Add or edit Skills dashboard cards (e.g. MS Office)
                     </div>
                   </button>
@@ -866,38 +866,38 @@ export const AdminModal: React.FC = () => {
                       setActiveAdminTab('education');
                       startCreateEdu();
                     }}
-                    className="p-3.5 rounded-xl bg-slate-900 hover:bg-slate-850 border border-slate-800 text-left transition group"
+                    className="p-3.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-left transition group"
                   >
-                    <div className="font-semibold text-xs text-white group-hover:text-cyan-300">
+                    <div className="font-semibold text-xs text-slate-900 group-hover:text-sky-700">
                       + Manage Education
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
+                    <div className="text-[11px] text-slate-600 mt-0.5">
                       Add degrees, college scores, or honors
                     </div>
                   </button>
 
                   <button
                     onClick={() => setActiveAdminTab('navbar')}
-                    className="p-3.5 rounded-xl bg-slate-900 hover:bg-slate-850 border border-slate-800 text-left transition group"
+                    className="p-3.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-left transition group"
                   >
-                    <div className="font-semibold text-xs text-white group-hover:text-indigo-300 flex items-center gap-1.5">
-                      <Menu className="w-3.5 h-3.5 text-indigo-400" />
+                    <div className="font-semibold text-xs text-slate-900 group-hover:text-indigo-700 flex items-center gap-1.5">
+                      <Menu className="w-3.5 h-3.5 text-indigo-700" />
                       <span>Edit Menu Bar Tabs</span>
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
+                    <div className="text-[11px] text-slate-600 mt-0.5">
                       Rename tabs, reorder navigation links, add custom routes
                     </div>
                   </button>
 
                   <button
                     onClick={() => setActiveAdminTab('backgrounds')}
-                    className="p-3.5 rounded-xl bg-slate-900 hover:bg-slate-850 border border-slate-800 text-left transition group"
+                    className="p-3.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-left transition group"
                   >
-                    <div className="font-semibold text-xs text-white group-hover:text-cyan-300 flex items-center gap-1.5">
-                      <Palette className="w-3.5 h-3.5 text-cyan-400" />
+                    <div className="font-semibold text-xs text-slate-900 group-hover:text-sky-700 flex items-center gap-1.5">
+                      <Palette className="w-3.5 h-3.5 text-sky-700" />
                       <span>Section Background Photos</span>
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
+                    <div className="text-[11px] text-slate-600 mt-0.5">
                       Manually choose or upload photos for each section with contrast controls
                     </div>
                   </button>
@@ -912,10 +912,10 @@ export const AdminModal: React.FC = () => {
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-base font-bold text-white font-mono">
+                  <h4 className="text-base font-bold text-slate-900 font-mono">
                     Enterprise Projects Catalog
                   </h4>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-600">
                     Add, edit, or adjust architecture diagrams and MySQL table schemas
                   </p>
                 </div>
@@ -925,7 +925,7 @@ export const AdminModal: React.FC = () => {
                   {!isCreatingProject && !editingProjectId && (
                     <button
                       onClick={startCreateProject}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Create Project</span>
@@ -936,9 +936,9 @@ export const AdminModal: React.FC = () => {
 
               {/* Project Editor Form */}
               {(isCreatingProject || editingProjectId) && (
-                <form onSubmit={saveProjectForm} className="p-5 rounded-2xl bg-slate-950 border border-indigo-500/40 space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <h5 className="text-sm font-bold text-indigo-300 font-mono">
+                <form onSubmit={saveProjectForm} className="p-5 rounded-2xl bg-slate-50 border border-indigo-200 space-y-4">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                    <h5 className="text-sm font-bold text-indigo-700 font-mono">
                       {isCreatingProject ? 'Add New Project' : `Editing: ${projectForm.title}`}
                     </h5>
                     <button
@@ -947,7 +947,7 @@ export const AdminModal: React.FC = () => {
                         setIsCreatingProject(false);
                         setEditingProjectId(null);
                       }}
-                      className="text-xs text-slate-400 hover:text-white"
+                      className="text-xs text-slate-600 hover:text-slate-900"
                     >
                       Cancel
                     </button>
@@ -955,24 +955,24 @@ export const AdminModal: React.FC = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">Project Title</label>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Project Title</label>
                       <input
                         type="text"
                         required
                         value={projectForm.title || ''}
                         onChange={(e) => setProjectForm({ ...projectForm, title: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">Category</label>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Category</label>
                       <input
                         type="text"
                         list="project-category-options"
                         placeholder="Type a category (e.g. Networking, Machine Learning)"
                         value={projectForm.category || ''}
                         onChange={(e) => setProjectForm({ ...projectForm, category: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                       />
                       <datalist id="project-category-options">
                         <option value="fullstack" />
@@ -986,29 +986,29 @@ export const AdminModal: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">GitHub Link (optional)</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">GitHub Link (optional)</label>
                     <input
                       type="url"
                       placeholder="https://github.com/username/repository"
                       value={projectForm.repoUrl || ''}
                       onChange={(e) => setProjectForm({ ...projectForm, repoUrl: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Subtitle / Elevator Pitch</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Subtitle / Elevator Pitch</label>
                     <input
                       type="text"
                       value={projectForm.subtitle || ''}
                       onChange={(e) => setProjectForm({ ...projectForm, subtitle: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                     />
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-1 font-mono">Frontend</label>
+                      <label className="block text-[11px] text-slate-600 mb-1 font-mono">Frontend</label>
                       <input
                         type="text"
                         value={projectForm.coreStack?.frontend || ''}
@@ -1016,11 +1016,11 @@ export const AdminModal: React.FC = () => {
                           ...projectForm,
                           coreStack: { ...(projectForm.coreStack as any), frontend: e.target.value }
                         })}
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs font-mono"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs font-mono"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-1 font-mono">Backend</label>
+                      <label className="block text-[11px] text-slate-600 mb-1 font-mono">Backend</label>
                       <input
                         type="text"
                         value={projectForm.coreStack?.backend || ''}
@@ -1028,11 +1028,11 @@ export const AdminModal: React.FC = () => {
                           ...projectForm,
                           coreStack: { ...(projectForm.coreStack as any), backend: e.target.value }
                         })}
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs font-mono"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs font-mono"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-1 font-mono">Java Version</label>
+                      <label className="block text-[11px] text-slate-600 mb-1 font-mono">Java Version</label>
                       <input
                         type="text"
                         value={projectForm.coreStack?.javaVersion || ''}
@@ -1040,11 +1040,11 @@ export const AdminModal: React.FC = () => {
                           ...projectForm,
                           coreStack: { ...(projectForm.coreStack as any), javaVersion: e.target.value }
                         })}
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs font-mono"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs font-mono"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-1 font-mono">Database</label>
+                      <label className="block text-[11px] text-slate-600 mb-1 font-mono">Database</label>
                       <input
                         type="text"
                         value={projectForm.coreStack?.database || ''}
@@ -1052,28 +1052,28 @@ export const AdminModal: React.FC = () => {
                           ...projectForm,
                           coreStack: { ...(projectForm.coreStack as any), database: e.target.value }
                         })}
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs font-mono"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs font-mono"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Architecture Overview</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Architecture Overview</label>
                     <textarea
                       rows={2}
                       value={projectForm.architectureOverview || ''}
                       onChange={(e) => setProjectForm({ ...projectForm, architectureOverview: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Bottlenecks & Problem Solved</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Bottlenecks & Problem Solved</label>
                     <textarea
                       rows={2}
                       value={projectForm.problemSolved || ''}
                       onChange={(e) => setProjectForm({ ...projectForm, problemSolved: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                     />
                   </div>
 
@@ -1084,13 +1084,13 @@ export const AdminModal: React.FC = () => {
                         setIsCreatingProject(false);
                         setEditingProjectId(null);
                       }}
-                      className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-750 text-slate-300 text-xs font-semibold"
+                      className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5"
+                      className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5"
                     >
                       <Save className="w-3.5 h-3.5" />
                       <span>Save Project</span>
@@ -1104,17 +1104,17 @@ export const AdminModal: React.FC = () => {
                 {projects.map((proj) => (
                   <div
                     key={proj.id}
-                    className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-4"
+                    className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-white text-sm">{proj.title}</span>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400">
+                        <span className="font-bold text-slate-900 text-sm">{proj.title}</span>
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">
                           {proj.category}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-400 line-clamp-1">{proj.subtitle}</p>
-                      <div className="text-[11px] font-mono text-emerald-400">
+                      <p className="text-xs text-slate-600 line-clamp-1">{proj.subtitle}</p>
+                      <div className="text-[11px] font-mono text-emerald-700">
                         {proj.coreStack.backend} • {proj.coreStack.database}
                       </div>
                     </div>
@@ -1125,7 +1125,7 @@ export const AdminModal: React.FC = () => {
                           href={proj.repoUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition"
+                          className="p-2 rounded-lg bg-white hover:bg-slate-200 text-slate-700 hover:text-slate-900 transition"
                           title="Open project GitHub repository"
                         >
                           <Github className="w-4 h-4" />
@@ -1133,7 +1133,7 @@ export const AdminModal: React.FC = () => {
                       ) : (
                         <button
                           onClick={() => startEditProject(proj)}
-                          className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-500 hover:text-white transition"
+                          className="p-2 rounded-lg bg-white hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition"
                           title="No GitHub link yet – click to add one"
                         >
                           <Github className="w-4 h-4" />
@@ -1141,14 +1141,14 @@ export const AdminModal: React.FC = () => {
                       )}
                       <button
                         onClick={() => startEditProject(proj)}
-                        className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition"
+                        className="p-2 rounded-lg bg-white hover:bg-slate-200 text-slate-700 hover:text-slate-900 transition"
                         title="Edit Project"
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => deleteProject(proj.id)}
-                        className="p-2 rounded-lg bg-slate-900 hover:bg-rose-950/40 text-slate-400 hover:text-rose-400 transition"
+                        className="p-2 rounded-lg bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 transition"
                         title="Delete Project"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -1167,15 +1167,15 @@ export const AdminModal: React.FC = () => {
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <h4 className="text-base font-bold text-white font-mono">Skills Dashboard Highlight Cards</h4>
-                    <p className="text-xs text-slate-400">Add, edit, or delete the featured cards on your Skills dashboard (Java, Angular, CCNA, MS Office, etc.)</p>
+                    <h4 className="text-base font-bold text-slate-900 font-mono">Skills Dashboard Highlight Cards</h4>
+                    <p className="text-xs text-slate-600">Add, edit, or delete the featured cards on your Skills dashboard (Java, Angular, CCNA, MS Office, etc.)</p>
                   </div>
 
                   {!isCreatingHighlight && !editingHighlightId && (
                     <button
                       type="button"
                       onClick={startCreateHighlight}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition shrink-0"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold transition shrink-0"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Highlight Card</span>
@@ -1184,9 +1184,9 @@ export const AdminModal: React.FC = () => {
                 </div>
 
                 {(isCreatingHighlight || editingHighlightId) && (
-                  <form onSubmit={saveHighlightForm} className="p-5 rounded-2xl bg-slate-950 border border-violet-500/40 space-y-4">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                      <h5 className="text-sm font-bold text-violet-300 font-mono">
+                  <form onSubmit={saveHighlightForm} className="p-5 rounded-2xl bg-slate-50 border border-violet-200 space-y-4">
+                    <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                      <h5 className="text-sm font-bold text-violet-700 font-mono">
                         {isCreatingHighlight ? 'Add Highlight Card' : `Edit Card: ${highlightForm.title}`}
                       </h5>
                       <button
@@ -1195,7 +1195,7 @@ export const AdminModal: React.FC = () => {
                           setIsCreatingHighlight(false);
                           setEditingHighlightId(null);
                         }}
-                        className="text-xs text-slate-400 hover:text-white"
+                        className="text-xs text-slate-600 hover:text-slate-900"
                       >
                         Cancel
                       </button>
@@ -1203,58 +1203,58 @@ export const AdminModal: React.FC = () => {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">Card Title</label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Card Title</label>
                         <input
                           type="text"
                           required
                           placeholder="e.g. MS Office Suite"
                           value={highlightForm.title || ''}
                           onChange={(e) => setHighlightForm({ ...highlightForm, title: e.target.value })}
-                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">Badge Label</label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Badge Label</label>
                         <input
                           type="text"
                           placeholder="e.g. Capgemini, Productivity"
                           value={highlightForm.badge || ''}
                           onChange={(e) => setHighlightForm({ ...highlightForm, badge: e.target.value })}
-                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">Description</label>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Description</label>
                       <textarea
                         rows={3}
                         required
                         placeholder="Describe your skills and experience in this area"
                         value={highlightForm.description || ''}
                         onChange={(e) => setHighlightForm({ ...highlightForm, description: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs resize-none"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs resize-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">Skill Tags (comma separated)</label>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Skill Tags (comma separated)</label>
                       <input
                         type="text"
                         placeholder="e.g. MS Word, MS Excel, PowerPoint"
                         value={highlightTagsText}
                         onChange={(e) => setHighlightTagsText(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                       />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">Color Theme</label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Color Theme</label>
                         <select
                           value={highlightForm.color || 'indigo'}
                           onChange={(e) => setHighlightForm({ ...highlightForm, color: e.target.value as SkillHighlightColor })}
-                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                         >
                           <option value="emerald">Emerald (Green)</option>
                           <option value="sky">Sky (Blue)</option>
@@ -1265,11 +1265,11 @@ export const AdminModal: React.FC = () => {
                         </select>
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">Icon</label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Icon</label>
                         <select
                           value={highlightForm.iconName || 'cpu'}
                           onChange={(e) => setHighlightForm({ ...highlightForm, iconName: e.target.value as SkillHighlightIcon })}
-                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                         >
                           <option value="server">Server</option>
                           <option value="code">Code</option>
@@ -1288,13 +1288,13 @@ export const AdminModal: React.FC = () => {
                           setIsCreatingHighlight(false);
                           setEditingHighlightId(null);
                         }}
-                        className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold"
+                        className="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
-                        className="px-5 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold flex items-center gap-1.5"
+                        className="px-5 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold flex items-center gap-1.5"
                       >
                         <Save className="w-3.5 h-3.5" />
                         <span>Save Highlight Card</span>
@@ -1307,15 +1307,15 @@ export const AdminModal: React.FC = () => {
                   {skillHighlights.map((item) => (
                     <div
                       key={item.id}
-                      className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between gap-3"
+                      className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3"
                     >
                       <div className="space-y-1.5">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <div className="font-bold text-white text-xs flex flex-wrap items-center gap-2">
+                            <div className="font-bold text-slate-900 text-xs flex flex-wrap items-center gap-2">
                               <span>{item.title}</span>
                               {item.badge && (
-                                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700">
+                                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white text-slate-700 border border-slate-300">
                                   {item.badge}
                                 </span>
                               )}
@@ -1325,7 +1325,7 @@ export const AdminModal: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => startEditHighlight(item)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900"
+                              className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100"
                               title="Edit Highlight Card"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
@@ -1333,18 +1333,18 @@ export const AdminModal: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => deleteSkillHighlight(item.id)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-900"
+                              className="p-1.5 rounded-lg text-slate-600 hover:text-rose-700 hover:bg-slate-100"
                               title="Delete Highlight Card"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         </div>
-                        <p className="text-[11px] text-slate-400 line-clamp-2">{item.description}</p>
+                        <p className="text-[11px] text-slate-600 line-clamp-2">{item.description}</p>
                         {item.tags && item.tags.length > 0 && (
                           <div className="flex flex-wrap gap-1 pt-1">
                             {item.tags.map((tag) => (
-                              <span key={tag} className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-800">
+                              <span key={tag} className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white text-slate-700 border border-slate-200">
                                 {tag}
                               </span>
                             ))}
@@ -1363,8 +1363,8 @@ export const AdminModal: React.FC = () => {
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-base font-bold text-white font-mono">Work Experience & Timeline</h4>
-                  <p className="text-xs text-slate-400">Update professional positions and engineering bullet points</p>
+                  <h4 className="text-base font-bold text-slate-900 font-mono">Work Experience & Timeline</h4>
+                  <p className="text-xs text-slate-600">Update professional positions and engineering bullet points</p>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -1372,7 +1372,7 @@ export const AdminModal: React.FC = () => {
                   {!isCreatingExp && !editingExpId && (
                     <button
                       onClick={startCreateExp}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Position</span>
@@ -1383,9 +1383,9 @@ export const AdminModal: React.FC = () => {
 
               {/* Experience Form */}
               {(isCreatingExp || editingExpId) && (
-                <form onSubmit={saveExpForm} className="p-5 rounded-2xl bg-slate-950 border border-indigo-500/40 space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                    <h5 className="text-sm font-bold text-indigo-300 font-mono">
+                <form onSubmit={saveExpForm} className="p-5 rounded-2xl bg-slate-50 border border-indigo-200 space-y-4">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                    <h5 className="text-sm font-bold text-indigo-700 font-mono">
                       {isCreatingExp ? 'Add Experience' : `Edit: ${expForm.role}`}
                     </h5>
                     <button
@@ -1394,7 +1394,7 @@ export const AdminModal: React.FC = () => {
                         setIsCreatingExp(false);
                         setEditingExpId(null);
                       }}
-                      className="text-xs text-slate-400 hover:text-white"
+                      className="text-xs text-slate-600 hover:text-slate-900"
                     >
                       Cancel
                     </button>
@@ -1402,95 +1402,95 @@ export const AdminModal: React.FC = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">Role Title</label>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Role Title</label>
                       <input
                         type="text"
                         required
                         value={expForm.role || ''}
                         onChange={(e) => setExpForm({ ...expForm, role: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">Company</label>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Company</label>
                       <input
                         type="text"
                         required
                         value={expForm.company || ''}
                         onChange={(e) => setExpForm({ ...expForm, company: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">Start Date</label>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Start Date</label>
                       <input
                         type="text"
                         value={expForm.startDate || ''}
                         onChange={(e) => setExpForm({ ...expForm, startDate: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">End Date</label>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">End Date</label>
                       <input
                         type="text"
                         value={expForm.endDate || ''}
                         onChange={(e) => setExpForm({ ...expForm, endDate: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">Key Metric</label>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Key Metric</label>
                       <input
                         type="text"
                         value={expForm.keyMetric || ''}
                         onChange={(e) => setExpForm({ ...expForm, keyMetric: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Role Description</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Role Description</label>
                     <textarea
                       rows={2}
                       value={expForm.description || ''}
                       onChange={(e) => setExpForm({ ...expForm, description: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">GitHub Link (optional)</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">GitHub Link (optional)</label>
                     <input
                       type="url"
                       placeholder="https://github.com/username/repository"
                       value={expForm.githubUrl || ''}
                       onChange={(e) => setExpForm({ ...expForm, githubUrl: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Document (optional – PNG, JPEG, PDF, ZIP or RAR, max 5 MB)</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Document (optional – PNG, JPEG, PDF, ZIP or RAR, max 5 MB)</label>
                     <div className="flex flex-wrap items-center gap-3">
                       <input
                         type="file"
                         accept={DOCUMENT_ACCEPT}
                         onChange={handleExpDocument}
-                        className="text-xs text-slate-300 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:text-xs file:font-semibold hover:file:bg-indigo-500"
+                        className="text-xs text-slate-700 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:text-xs file:font-semibold hover:file:bg-indigo-500"
                       />
                       {expForm.documentUrl && (
-                        <span className="flex items-center gap-2 text-[11px] text-emerald-300">
+                        <span className="flex items-center gap-2 text-[11px] text-emerald-700">
                           <FileText className="w-3.5 h-3.5" />
                           <span className="truncate max-w-[220px]">{expForm.documentName || 'Document attached'}</span>
                           <button
                             type="button"
                             onClick={() => setExpForm({ ...expForm, documentUrl: '', documentName: '' })}
-                            className="text-slate-400 hover:text-red-400"
+                            className="text-slate-600 hover:text-rose-700"
                             title="Remove document"
                           >
                             <X className="w-3.5 h-3.5" />
@@ -1507,13 +1507,13 @@ export const AdminModal: React.FC = () => {
                         setIsCreatingExp(false);
                         setEditingExpId(null);
                       }}
-                      className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold"
+                      className="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5"
+                      className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5"
                     >
                       <Save className="w-3.5 h-3.5" />
                       <span>Save Experience</span>
@@ -1527,23 +1527,23 @@ export const AdminModal: React.FC = () => {
                 {experience.map((exp) => (
                   <div
                     key={exp.id}
-                    className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-start justify-between gap-4"
+                    className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-4"
                   >
                     <div>
-                      <div className="font-bold text-white text-sm">
-                        {exp.role} — <span className="text-indigo-400 font-mono">{exp.company}</span>
+                      <div className="font-bold text-slate-900 text-sm">
+                        {exp.role} — <span className="text-indigo-700 font-mono">{exp.company}</span>
                       </div>
-                      <div className="text-xs text-slate-400 font-mono mt-0.5">
+                      <div className="text-xs text-slate-600 font-mono mt-0.5">
                         {exp.startDate} – {exp.endDate} | {exp.location}
                       </div>
-                      <p className="text-xs text-slate-300 mt-2 line-clamp-2">
+                      <p className="text-xs text-slate-700 mt-2 line-clamp-2">
                         {exp.description}
                       </p>
                       {exp.documentUrl && (
                         <button
                           type="button"
                           onClick={() => openDocument(exp.documentUrl!)}
-                          className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-emerald-300 hover:text-emerald-200"
+                          className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-emerald-700 hover:text-emerald-900"
                         >
                           <FileText className="w-3 h-3" />
                           <span>{exp.documentName || 'View document'}</span>
@@ -1557,7 +1557,7 @@ export const AdminModal: React.FC = () => {
                           href={exp.githubUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900"
+                          className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100"
                           title="Open GitHub link"
                         >
                           <Github className="w-4 h-4" />
@@ -1565,7 +1565,7 @@ export const AdminModal: React.FC = () => {
                       ) : (
                         <button
                           onClick={() => startEditExp(exp)}
-                          className="p-2 rounded-lg text-slate-600 hover:text-white hover:bg-slate-900"
+                          className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100"
                           title="No GitHub link yet – click to add one"
                         >
                           <Github className="w-4 h-4" />
@@ -1573,14 +1573,14 @@ export const AdminModal: React.FC = () => {
                       )}
                       <button
                         onClick={() => startEditExp(exp)}
-                        className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900"
+                        className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100"
                         title="Edit Role"
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => { deleteStoredDocument(exp.documentUrl); deleteExperience(exp.id); }}
-                        className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-900"
+                        className="p-2 rounded-lg text-slate-600 hover:text-rose-700 hover:bg-slate-100"
                         title="Delete Role"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -1597,11 +1597,11 @@ export const AdminModal: React.FC = () => {
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-base font-bold text-white font-mono flex items-center gap-2">
-                    <GraduationCap className="w-4 h-4 text-cyan-400" />
+                  <h4 className="text-base font-bold text-slate-900 font-mono flex items-center gap-2">
+                    <GraduationCap className="w-4 h-4 text-sky-700" />
                     <span>Education & Academic Qualifications ({education.length})</span>
                   </h4>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-600">
                     Manage degrees, engineering honors, intermediate, and secondary school records
                   </p>
                 </div>
@@ -1609,7 +1609,7 @@ export const AdminModal: React.FC = () => {
                   {!isCreatingEdu && !editingEduId && (
                     <button
                       onClick={startCreateEdu}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Degree / School</span>
@@ -1619,9 +1619,9 @@ export const AdminModal: React.FC = () => {
 
                 {/* Education Form */}
                 {(isCreatingEdu || editingEduId) && (
-                  <form onSubmit={saveEduForm} className="p-5 rounded-2xl bg-slate-950 border border-cyan-500/40 space-y-4">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                      <h5 className="text-sm font-bold text-cyan-300 font-mono">
+                  <form onSubmit={saveEduForm} className="p-5 rounded-2xl bg-slate-50 border border-sky-200 space-y-4">
+                    <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                      <h5 className="text-sm font-bold text-sky-700 font-mono">
                         {isCreatingEdu ? 'Add New Academic Qualification' : `Edit: ${eduForm.degree}`}
                       </h5>
                       <button
@@ -1630,7 +1630,7 @@ export const AdminModal: React.FC = () => {
                           setIsCreatingEdu(false);
                           setEditingEduId(null);
                         }}
-                        className="text-xs text-slate-400 hover:text-white"
+                        className="text-xs text-slate-600 hover:text-slate-900"
                       >
                         Cancel
                       </button>
@@ -1638,81 +1638,81 @@ export const AdminModal: React.FC = () => {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">Degree / Qualification *</label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Degree / Qualification *</label>
                         <input
                           type="text"
                           required
                           value={eduForm.degree || ''}
                           onChange={(e) => setEduForm({ ...eduForm, degree: e.target.value })}
                           placeholder="e.g. Bachelor of Technology (B.Tech)"
-                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">Major / Branch / Field</label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Major / Branch / Field</label>
                         <input
                           type="text"
                           value={eduForm.field || ''}
                           onChange={(e) => setEduForm({ ...eduForm, field: e.target.value })}
                           placeholder="e.g. Computer Science & Engineering"
-                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">Institution / College / School *</label>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Institution / College / School *</label>
                       <input
                         type="text"
                         required
                         value={eduForm.institution || ''}
                         onChange={(e) => setEduForm({ ...eduForm, institution: e.target.value })}
                         placeholder="e.g. DNR College of Engineering & Technology"
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                       />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">Location</label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Location</label>
                         <input
                           type="text"
                           value={eduForm.location || ''}
                           onChange={(e) => setEduForm({ ...eduForm, location: e.target.value })}
                           placeholder="e.g. Bhimavaram, AP"
-                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">Duration / Years</label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Duration / Years</label>
                         <input
                           type="text"
                           value={eduForm.year || ''}
                           onChange={(e) => setEduForm({ ...eduForm, year: e.target.value })}
                           placeholder="e.g. 2019 – 2023"
-                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">Score / CGPA / %</label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Score / CGPA / %</label>
                         <input
                           type="text"
                           value={eduForm.score || ''}
                           onChange={(e) => setEduForm({ ...eduForm, score: e.target.value })}
                           placeholder="e.g. CGPA: 8.2 / 10"
-                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs font-mono"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs font-mono"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">Specialization / Honors / Board</label>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Specialization / Honors / Board</label>
                       <input
                         type="text"
                         value={eduForm.honors || ''}
                         onChange={(e) => setEduForm({ ...eduForm, honors: e.target.value })}
                         placeholder="e.g. Specialization in Distributed Systems & Database Architecture"
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                       />
                     </div>
 
@@ -1723,13 +1723,13 @@ export const AdminModal: React.FC = () => {
                           setIsCreatingEdu(false);
                           setEditingEduId(null);
                         }}
-                        className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold"
+                        className="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
-                        className="px-5 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold flex items-center gap-1.5"
+                        className="px-5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold flex items-center gap-1.5"
                       >
                         <Save className="w-3.5 h-3.5" />
                         <span>Save Education</span>
@@ -1743,27 +1743,27 @@ export const AdminModal: React.FC = () => {
                   {education.map((edu) => (
                     <div
                       key={edu.id}
-                      className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-start justify-between gap-4"
+                      className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-4"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold text-white text-sm">{edu.degree}</span>
+                          <span className="font-bold text-slate-900 text-sm">{edu.degree}</span>
                           {edu.score && (
-                            <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                               {edu.score}
                             </span>
                           )}
                         </div>
                         {edu.field && (
-                          <div className="text-xs text-indigo-400 font-mono">
+                          <div className="text-xs text-indigo-700 font-mono">
                             {edu.field}
                           </div>
                         )}
-                        <div className="text-xs text-slate-300">
+                        <div className="text-xs text-slate-700">
                           {edu.institution} {edu.location && `• ${edu.location}`}
                         </div>
                         {edu.honors && (
-                          <div className="text-[11px] text-cyan-300 font-mono">
+                          <div className="text-[11px] text-sky-700 font-mono">
                             {edu.honors}
                           </div>
                         )}
@@ -1775,14 +1775,14 @@ export const AdminModal: React.FC = () => {
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           onClick={() => startEditEdu(edu)}
-                          className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900"
+                          className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100"
                           title="Edit Education"
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => deleteEducation(edu.id)}
-                          className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-900"
+                          className="p-2 rounded-lg text-slate-600 hover:text-rose-700 hover:bg-slate-100"
                           title="Delete Education"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -1798,11 +1798,11 @@ export const AdminModal: React.FC = () => {
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-base font-bold text-white font-mono flex items-center gap-2">
-                    <Award className="w-4 h-4 text-amber-400" />
+                  <h4 className="text-base font-bold text-slate-900 font-mono flex items-center gap-2">
+                    <Award className="w-4 h-4 text-amber-700" />
                     <span>Professional Certifications ({certifications.length})</span>
                   </h4>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-600">
                     Add, edit or remove certifications shown on your portfolio
                   </p>
                 </div>
@@ -1810,7 +1810,7 @@ export const AdminModal: React.FC = () => {
                 {!isAddingCert && (
                   <button
                     onClick={() => { setEditingCertId(null); setCertForm(emptyCertForm); setIsAddingCert(true); }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Certification</span>
@@ -1819,13 +1819,13 @@ export const AdminModal: React.FC = () => {
               </div>
 
               {isAddingCert && (
-                <form onSubmit={saveCertForm} className="p-5 rounded-2xl bg-slate-950 border border-amber-500/40 space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                    <h5 className="text-sm font-bold text-white">{editingCertId ? 'Edit Certification' : 'Add New Certification'}</h5>
+                <form onSubmit={saveCertForm} className="p-5 rounded-2xl bg-slate-50 border border-amber-200 space-y-4">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                    <h5 className="text-sm font-bold text-slate-900">{editingCertId ? 'Edit Certification' : 'Add New Certification'}</h5>
                     <button
                       type="button"
                       onClick={closeCertForm}
-                      className="text-slate-400 hover:text-white"
+                      className="text-slate-600 hover:text-slate-900"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1833,99 +1833,99 @@ export const AdminModal: React.FC = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">Certification Title</label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Certification Title</label>
                         <input
                           type="text"
                           required
                           placeholder="e.g. Java Full Stack Development"
                           value={certForm.title}
                           onChange={(e) => setCertForm({ ...certForm, title: e.target.value })}
-                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">Issuer</label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Issuer</label>
                         <input
                           type="text"
                           required
                           placeholder="e.g. Capgemini"
                           value={certForm.issuer}
                           onChange={(e) => setCertForm({ ...certForm, issuer: e.target.value })}
-                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">Issue Date</label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Issue Date</label>
                         <input
                           type="text"
                           
                           placeholder="e.g. 2024"
                           value={certForm.issueDate}
                           onChange={(e) => setCertForm({ ...certForm, issueDate: e.target.value })}
-                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">Expiry Date (optional)</label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Expiry Date (optional)</label>
                         <input
                           type="text"
                           
                           placeholder="e.g. 2027"
                           value={certForm.expiryDate}
                           onChange={(e) => setCertForm({ ...certForm, expiryDate: e.target.value })}
-                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">Credential ID (optional)</label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Credential ID (optional)</label>
                         <input
                           type="text"
                           
                           placeholder=""
                           value={certForm.credentialId}
                           onChange={(e) => setCertForm({ ...certForm, credentialId: e.target.value })}
-                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">Verification URL (optional)</label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Verification URL (optional)</label>
                         <input
                           type="text"
                           
                           placeholder="https://"
                           value={certForm.verificationUrl}
                           onChange={(e) => setCertForm({ ...certForm, verificationUrl: e.target.value })}
-                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">Badge Label</label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Badge Label</label>
                         <input
                           type="text"
                           
                           placeholder="Short label shown on the badge"
                           value={certForm.badgeCode}
                           onChange={(e) => setCertForm({ ...certForm, badgeCode: e.target.value })}
-                          className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                         />
                       </div>
                       <div className="sm:col-span-2">
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">Document (optional – PNG, JPEG, PDF, ZIP or RAR, max 5 MB)</label>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Document (optional – PNG, JPEG, PDF, ZIP or RAR, max 5 MB)</label>
                         <div className="flex flex-wrap items-center gap-3">
                           <input
                             type="file"
                             accept={DOCUMENT_ACCEPT}
                             onChange={handleCertDocument}
-                            className="text-xs text-slate-300 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white file:text-xs file:font-semibold hover:file:bg-amber-500"
+                            className="text-xs text-slate-700 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white file:text-xs file:font-semibold hover:file:bg-amber-500"
                           />
                           {certForm.documentUrl && (
-                            <span className="flex items-center gap-2 text-[11px] text-emerald-300">
+                            <span className="flex items-center gap-2 text-[11px] text-emerald-700">
                               <FileText className="w-3.5 h-3.5" />
                               <span className="truncate max-w-[220px]">{certForm.documentName || 'Document attached'}</span>
                               <button
                                 type="button"
                                 onClick={() => setCertForm({ ...certForm, documentUrl: '', documentName: '' })}
-                                className="text-slate-400 hover:text-red-400"
+                                className="text-slate-600 hover:text-rose-700"
                                 title="Remove document"
                               >
                                 <X className="w-3.5 h-3.5" />
@@ -1940,13 +1940,13 @@ export const AdminModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={closeCertForm}
-                      className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold"
+                      className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold"
                     >
                       <Save className="w-3.5 h-3.5" />
                       <span>{editingCertId ? 'Update Certification' : 'Save Certification'}</span>
@@ -1957,30 +1957,30 @@ export const AdminModal: React.FC = () => {
 
               <div className="space-y-3">
                 {certifications.length === 0 && (
-                  <div className="p-6 rounded-xl bg-slate-950 border border-slate-800 text-center text-xs text-slate-400">
+                  <div className="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-600">
                     No certifications yet. Click "Add Certification" to create one.
                   </div>
                 )}
                 {certifications.map((cert) => (
                   <div
                     key={cert.id}
-                    className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-start justify-between gap-3"
+                    className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3"
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-sm text-white">{cert.title}</span>
-                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                        <span className="font-semibold text-sm text-slate-900">{cert.title}</span>
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
                           {cert.badgeCode}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-1">
+                      <div className="text-[11px] text-slate-600 mt-1">
                         {cert.issuer} • Issued {cert.issueDate}
                       </div>
                       {cert.documentUrl && (
                         <button
                           type="button"
                           onClick={() => openDocument(cert.documentUrl!)}
-                          className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-emerald-300 hover:text-emerald-200"
+                          className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-emerald-700 hover:text-emerald-900"
                         >
                           <FileText className="w-3 h-3" />
                           <span>{cert.documentName || 'View document'}</span>
@@ -1990,7 +1990,7 @@ export const AdminModal: React.FC = () => {
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         onClick={() => startEditCert(cert)}
-                        className="p-2 rounded-lg text-slate-400 hover:text-indigo-300 hover:bg-indigo-500/10 transition"
+                        className="p-2 rounded-lg text-slate-600 hover:text-indigo-800 hover:bg-indigo-50 transition"
                         title="Edit certification"
                       >
                         <Edit2 className="w-4 h-4" />
@@ -1999,7 +1999,7 @@ export const AdminModal: React.FC = () => {
                         onClick={() => {
                           if (window.confirm(`Remove certification "${cert.title}"?`)) { deleteStoredDocument(cert.documentUrl); deleteCertification(cert.id); }
                         }}
-                        className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition"
+                        className="p-2 rounded-lg text-slate-600 hover:text-rose-700 hover:bg-rose-50 transition"
                         title="Delete certification"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -2016,11 +2016,11 @@ export const AdminModal: React.FC = () => {
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-base font-bold text-white font-mono flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-cyan-400" />
+                  <h4 className="text-base font-bold text-slate-900 font-mono flex items-center gap-2">
+                    <Phone className="w-4 h-4 text-sky-700" />
                     <span>Contact Details</span>
                   </h4>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-600">
                     Changes here update the Contact section, footer and resume across the whole portfolio
                   </p>
                 </div>
@@ -2028,7 +2028,7 @@ export const AdminModal: React.FC = () => {
                 {!isEditingContact && (
                   <button
                     onClick={startEditContact}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                     <span>Edit Contact Details</span>
@@ -2037,11 +2037,11 @@ export const AdminModal: React.FC = () => {
               </div>
 
               {isEditingContact ? (
-                <form onSubmit={saveContactForm} className="p-5 rounded-2xl bg-slate-950 border border-indigo-500/40 space-y-4">
+                <form onSubmit={saveContactForm} className="p-5 rounded-2xl bg-slate-50 border border-indigo-200 space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1 flex items-center gap-1.5">
-                        <Mail className="w-3.5 h-3.5 text-cyan-400" />
+                      <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
+                        <Mail className="w-3.5 h-3.5 text-sky-700" />
                         <span>Gmail / Email</span>
                       </label>
                       <input
@@ -2050,12 +2050,12 @@ export const AdminModal: React.FC = () => {
                         placeholder="name@gmail.com"
                         value={contactForm.email}
                         onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs focus:border-indigo-500 focus:outline-none"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs focus:border-indigo-500 focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1 flex items-center gap-1.5">
-                        <Phone className="w-3.5 h-3.5 text-cyan-400" />
+                      <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
+                        <Phone className="w-3.5 h-3.5 text-sky-700" />
                         <span>Mobile Number</span>
                       </label>
                       <input
@@ -2064,26 +2064,26 @@ export const AdminModal: React.FC = () => {
                         placeholder="+91 90000 00000"
                         value={contactForm.phone}
                         onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs focus:border-indigo-500 focus:outline-none"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs focus:border-indigo-500 focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1 flex items-center gap-1.5">
-                        <MessageCircle className="w-3.5 h-3.5 text-cyan-400" />
+                      <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
+                        <MessageCircle className="w-3.5 h-3.5 text-sky-700" />
                         <span>WhatsApp Number</span>
                       </label>
                       <input
                         type="tel"
                         required={false}
-                        placeholder="+91 90000 00000 (leave blank to use mobile)"
+                        placeholder="+91 90000 00000 (leave blank to hide)"
                         value={contactForm.whatsapp}
                         onChange={(e) => setContactForm({ ...contactForm, whatsapp: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs focus:border-indigo-500 focus:outline-none"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs focus:border-indigo-500 focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1 flex items-center gap-1.5">
-                        <Linkedin className="w-3.5 h-3.5 text-cyan-400" />
+                      <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
+                        <Linkedin className="w-3.5 h-3.5 text-sky-700" />
                         <span>LinkedIn Link</span>
                       </label>
                       <input
@@ -2092,12 +2092,12 @@ export const AdminModal: React.FC = () => {
                         placeholder="https://www.linkedin.com/in/your-name/"
                         value={contactForm.linkedinUrl}
                         onChange={(e) => setContactForm({ ...contactForm, linkedinUrl: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs focus:border-indigo-500 focus:outline-none"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs focus:border-indigo-500 focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1 flex items-center gap-1.5">
-                        <Github className="w-3.5 h-3.5 text-cyan-400" />
+                      <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
+                        <Github className="w-3.5 h-3.5 text-sky-700" />
                         <span>GitHub Link</span>
                       </label>
                       <input
@@ -2106,7 +2106,7 @@ export const AdminModal: React.FC = () => {
                         placeholder="https://github.com/username"
                         value={contactForm.githubUrl}
                         onChange={(e) => setContactForm({ ...contactForm, githubUrl: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs focus:border-indigo-500 focus:outline-none"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs focus:border-indigo-500 focus:outline-none"
                       />
                     </div>
                   </div>
@@ -2115,13 +2115,13 @@ export const AdminModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setIsEditingContact(false)}
-                      className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
+                      className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5"
+                      className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5"
                     >
                       <Save className="w-3.5 h-3.5" />
                       <span>Save Contact Details</span>
@@ -2130,39 +2130,39 @@ export const AdminModal: React.FC = () => {
                 </form>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center gap-3">
-                    <Mail className="w-4 h-4 text-cyan-400 shrink-0" />
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                    <Mail className="w-4 h-4 text-sky-700 shrink-0" />
                     <div className="min-w-0">
                       <div className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Gmail / Email</div>
-                      <div className="font-mono text-xs text-indigo-300 break-all">{profile.email}</div>
+                      <div className="font-mono text-xs text-indigo-700 break-all">{profile.email}</div>
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center gap-3">
-                    <Phone className="w-4 h-4 text-cyan-400 shrink-0" />
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                    <Phone className="w-4 h-4 text-sky-700 shrink-0" />
                     <div className="min-w-0">
                       <div className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Mobile</div>
-                      <div className="font-mono text-xs text-indigo-300 break-all">{profile.phone}</div>
+                      <div className="font-mono text-xs text-indigo-700 break-all">{profile.phone}</div>
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center gap-3">
-                    <MessageCircle className="w-4 h-4 text-cyan-400 shrink-0" />
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                    <MessageCircle className="w-4 h-4 text-sky-700 shrink-0" />
                     <div className="min-w-0">
                       <div className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">WhatsApp</div>
-                      <div className="font-mono text-xs text-indigo-300 break-all">{profile.whatsapp || profile.phone}</div>
+                      <div className="font-mono text-xs text-indigo-700 break-all">{profile.whatsapp || 'Not added (hidden on portfolio)'}</div>
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center gap-3">
-                    <Linkedin className="w-4 h-4 text-cyan-400 shrink-0" />
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                    <Linkedin className="w-4 h-4 text-sky-700 shrink-0" />
                     <div className="min-w-0">
                       <div className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">LinkedIn</div>
-                      <div className="font-mono text-xs text-indigo-300 break-all">{profile.linkedinUrl}</div>
+                      <div className="font-mono text-xs text-indigo-700 break-all">{profile.linkedinUrl}</div>
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center gap-3">
-                    <Github className="w-4 h-4 text-cyan-400 shrink-0" />
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                    <Github className="w-4 h-4 text-sky-700 shrink-0" />
                     <div className="min-w-0">
                       <div className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">GitHub</div>
-                      <div className="font-mono text-xs text-indigo-300 break-all">{profile.githubUrl}</div>
+                      <div className="font-mono text-xs text-indigo-700 break-all">{profile.githubUrl}</div>
                     </div>
                   </div>
                 </div>
@@ -2173,154 +2173,154 @@ export const AdminModal: React.FC = () => {
           {activeAdminTab === 'profile' && (
             <div className="space-y-6">
               <div>
-                <h4 className="text-base font-bold text-white font-mono">Profile Details & Backup Tools</h4>
-                <p className="text-xs text-slate-400">Modify portfolio identity or export / restore JSON backups</p>
+                <h4 className="text-base font-bold text-slate-900 font-mono">Profile Details & Backup Tools</h4>
+                <p className="text-xs text-slate-600">Modify portfolio identity or export / restore JSON backups</p>
               </div>
 
               {/* Profile Edit Form */}
-              <form onSubmit={handleProfileSave} className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
+              <form onSubmit={handleProfileSave} className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Full Name</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
                     <input
                       type="text"
                       value={profileForm.name}
                       onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Title</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Title</label>
                     <input
                       type="text"
                       value={profileForm.title}
                       onChange={(e) => setProfileForm({ ...profileForm, title: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Primary Email</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Primary Email</label>
                     <input
                       type="email"
                       value={profileForm.email}
                       onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Phone</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Phone</label>
                     <input
                       type="text"
                       value={profileForm.phone}
                       onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">Location</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Location</label>
                     <input
                       type="text"
                       value={profileForm.location}
                       onChange={(e) => setProfileForm({ ...profileForm, location: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">GitHub Profile Link</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">GitHub Profile Link</label>
                     <input
                       type="url"
                       value={profileForm.githubUrl || ''}
                       onChange={(e) => setProfileForm({ ...profileForm, githubUrl: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs font-mono"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">LinkedIn Profile Link</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">LinkedIn Profile Link</label>
                     <input
                       type="url"
                       value={profileForm.linkedinUrl || ''}
                       onChange={(e) => setProfileForm({ ...profileForm, linkedinUrl: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs font-mono"
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs font-mono"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Executive Summary / Bio</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Executive Summary / Bio</label>
                   <textarea
                     rows={4}
                     value={profileForm.bio}
                     onChange={(e) => setProfileForm({ ...profileForm, bio: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs leading-relaxed"
+                    className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs leading-relaxed"
                   />
                 </div>
 
                 {/* Profile Photo and Resume File Choosers */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-900/90 border border-slate-800">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-white/95 border border-slate-200">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1 flex items-center justify-between">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
                       <span>Choose Hero Profile Photo</span>
-                      {profileForm.avatarUrl && <span className="text-[10px] text-emerald-400 font-mono">Custom photo active</span>}
+                      {profileForm.avatarUrl && <span className="text-[10px] text-emerald-700 font-mono">Custom photo active</span>}
                     </label>
                     <input
                       type="file"
                       accept="image/png,image/jpeg,image/webp"
                       onChange={handleProfilePhotoUpload}
-                      className="text-xs text-slate-300 file:mr-2 file:px-2.5 file:py-1 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:text-xs file:font-semibold"
+                      className="text-xs text-slate-700 file:mr-2 file:px-2.5 file:py-1 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:text-xs file:font-semibold"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1 flex items-center justify-between">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
                       <span>Choose Downloadable Resume PDF</span>
-                      {profileForm.resumePdfUrl && <span className="text-[10px] text-emerald-400 font-mono">PDF attached</span>}
+                      {profileForm.resumePdfUrl && <span className="text-[10px] text-emerald-700 font-mono">PDF attached</span>}
                     </label>
                     <input
                       type="file"
                       accept={DOCUMENT_ACCEPT}
                       onChange={handleProfileResumeUpload}
-                      className="text-xs text-slate-300 file:mr-2 file:px-2.5 file:py-1 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white file:text-xs file:font-semibold"
+                      className="text-xs text-slate-700 file:mr-2 file:px-2.5 file:py-1 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white file:text-xs file:font-semibold"
                     />
                   </div>
                 </div>
 
                 {/* Overview Photo Display Style (Overview section only) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-900/90 border border-slate-800">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-white/95 border border-slate-200">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Overview Photo Layout (Overview Only)
                     </label>
                     <select
                       value={profileForm.photoLayout || 'top-to-bottom'}
                       onChange={(e) => setProfileForm({ ...profileForm, photoLayout: e.target.value as any })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs"
+                      className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs"
                     >
                       <option value="top-to-bottom">Top to Bottom (Full Height) - Default</option>
                       <option value="card">Framed Portrait Card</option>
                     </select>
-                    <p className="text-[11px] text-slate-400 mt-1">
+                    <p className="text-[11px] text-slate-600 mt-1">
                       Stretches Vishnu's photo from the top to bottom edge of the overview section only.
                     </p>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Vertical Framing Align
                     </label>
                     <select
                       value={profileForm.photoPosition || 'top'}
                       onChange={(e) => setProfileForm({ ...profileForm, photoPosition: e.target.value as any })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs"
+                      className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs"
                     >
                       <option value="top">Top (Head & Shoulders)</option>
                       <option value="center">Center</option>
                       <option value="bottom">Bottom</option>
                     </select>
-                    <p className="text-[11px] text-slate-400 mt-1">
+                    <p className="text-[11px] text-slate-600 mt-1">
                       Controls how the portrait is centered vertically when cropped.
                     </p>
                   </div>
@@ -2329,7 +2329,7 @@ export const AdminModal: React.FC = () => {
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5"
+                    className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5"
                   >
                     <Save className="w-3.5 h-3.5" />
                     <span>Save Profile Updates</span>
@@ -2338,27 +2338,27 @@ export const AdminModal: React.FC = () => {
               </form>
 
               {/* Admin Security & Firebase Connection Section */}
-              <div className="p-5 rounded-2xl bg-slate-950 border border-indigo-500/30 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+              <div className="p-5 rounded-2xl bg-slate-50 border border-indigo-200 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
                   <div>
-                    <h5 className="text-sm font-bold text-white font-mono flex items-center gap-2">
-                      <Lock className="w-4 h-4 text-emerald-400" />
+                    <h5 className="text-sm font-bold text-slate-900 font-mono flex items-center gap-2">
+                      <Lock className="w-4 h-4 text-emerald-700" />
                       <span>Admin Security &amp; Firebase Firestore</span>
                     </h5>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-600 mt-0.5">
                       Manage contact details or change your admin email and password securely via Firebase Auth.
                     </p>
                   </div>
 
                   {/* Internal Tabs */}
-                  <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-900 border border-slate-800">
+                  <div className="flex items-center gap-1 p-1 rounded-xl bg-white border border-slate-200">
                     <button
                       type="button"
                       onClick={() => setSecuritySubTab('contact')}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
                         securitySubTab === 'contact'
                           ? 'bg-indigo-600 text-white shadow-sm'
-                          : 'text-slate-400 hover:text-white'
+                          : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
                       <Mail className="w-3.5 h-3.5" />
@@ -2369,8 +2369,8 @@ export const AdminModal: React.FC = () => {
                       onClick={() => setSecuritySubTab('credentials')}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
                         securitySubTab === 'credentials'
-                          ? 'bg-emerald-600 text-slate-950 font-bold shadow-sm'
-                          : 'text-slate-400 hover:text-white'
+                          ? 'bg-emerald-600 text-white font-bold shadow-sm'
+                          : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
                       <Key className="w-3.5 h-3.5" />
@@ -2383,7 +2383,7 @@ export const AdminModal: React.FC = () => {
                   <>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
                           Admin Email (Firebase Auth)
                         </label>
                         <div className="relative">
@@ -2391,13 +2391,13 @@ export const AdminModal: React.FC = () => {
                             type="email"
                             value={adminEmailInput}
                             onChange={(e) => setAdminEmailInput(e.target.value)}
-                            className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs font-mono"
+                            className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs font-mono"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
                           Mobile Number
                         </label>
                         <div className="relative">
@@ -2405,14 +2405,14 @@ export const AdminModal: React.FC = () => {
                             type="text"
                             value={adminPhoneInput}
                             onChange={(e) => setAdminPhoneInput(e.target.value)}
-                            className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-cyan-300 text-xs font-mono"
+                            className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-sky-700 text-xs font-mono"
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-3">
+                    <div className="p-3 rounded-xl bg-white/90 border border-slate-200 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-2">
-                        <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
                         <span>Protected by Firebase Email &amp; Password Auth and Firestore Security Rules</span>
                       </div>
                       <button
@@ -2420,7 +2420,7 @@ export const AdminModal: React.FC = () => {
                         onClick={() => {
                           updateAdminSecurity(adminEmailInput, adminPhoneInput);
                         }}
-                        className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs transition shadow-sm"
+                        className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shadow-sm"
                       >
                         Save Contact Settings
                       </button>
@@ -2433,33 +2433,33 @@ export const AdminModal: React.FC = () => {
                     {/* Change Admin Email Form */}
                     <form
                       onSubmit={(e) => void handleChangeAdminEmail(e)}
-                      className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3"
+                      className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
                     >
-                      <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
-                        <h6 className="text-xs font-bold text-white font-mono flex items-center gap-1.5">
-                          <Mail className="w-3.5 h-3.5 text-cyan-400" />
+                      <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                        <h6 className="text-xs font-bold text-slate-900 font-mono flex items-center gap-1.5">
+                          <Mail className="w-3.5 h-3.5 text-sky-700" />
                           <span>Change Admin Email</span>
                         </h6>
                       </div>
 
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-slate-600">
                         Current email:{' '}
-                        <span className="text-cyan-300 font-mono">{userEmail || adminEmailInput}</span>
+                        <span className="text-sky-700 font-mono">{userEmail || adminEmailInput}</span>
                       </div>
 
                       {emailUpdateError && (
-                        <div className="p-2.5 rounded-lg bg-rose-950/60 border border-rose-500/40 text-rose-200 text-[11px]">
+                        <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px]">
                           {emailUpdateError}
                         </div>
                       )}
                       {emailUpdateSuccess && (
-                        <div className="p-2.5 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 text-[11px]">
+                        <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px]">
                           {emailUpdateSuccess}
                         </div>
                       )}
 
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                           New Admin Email
                         </label>
                         <input
@@ -2469,12 +2469,12 @@ export const AdminModal: React.FC = () => {
                           placeholder="new-email@example.com"
                           value={newAdminEmail}
                           onChange={(e) => setNewAdminEmail(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs font-mono focus:border-cyan-500 focus:outline-none"
+                          className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono focus:border-sky-600 focus:outline-none"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                           Current Password
                         </label>
                         <div className="relative">
@@ -2485,12 +2485,12 @@ export const AdminModal: React.FC = () => {
                             placeholder="Verify current password"
                             value={emailCurrentPassword}
                             onChange={(e) => setEmailCurrentPassword(e.target.value)}
-                            className="w-full px-3 pr-9 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-cyan-500 focus:outline-none"
+                            className="w-full px-3 pr-9 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:border-sky-600 focus:outline-none"
                           />
                           <button
                             type="button"
                             onClick={() => setShowEmailCurrentPassword((p) => !p)}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900"
                             aria-label={showEmailCurrentPassword ? 'Hide password' : 'Show password'}
                           >
                             {showEmailCurrentPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -2498,14 +2498,14 @@ export const AdminModal: React.FC = () => {
                         </div>
                       </div>
 
-                      <p className="text-[11px] text-slate-400 leading-relaxed">
+                      <p className="text-[11px] text-slate-600 leading-relaxed">
                         Firebase sends a verification link to the new address. Your current email stays active until you confirm it.
                       </p>
 
                       <button
                         type="submit"
                         disabled={isUpdatingEmail}
-                        className="w-full px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-60 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-1.5"
+                        className="w-full px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-bold text-xs transition flex items-center justify-center gap-1.5"
                       >
                         <Mail className="w-3.5 h-3.5" />
                         <span>{isUpdatingEmail ? 'Sending Verification…' : 'Update Admin Email'}</span>
@@ -2515,36 +2515,36 @@ export const AdminModal: React.FC = () => {
                     {/* Change Admin Password Form */}
                     <form
                       onSubmit={(e) => void handleChangeAdminPassword(e)}
-                      className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3"
+                      className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
                     >
-                      <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
-                        <h6 className="text-xs font-bold text-white font-mono flex items-center gap-1.5">
-                          <Key className="w-3.5 h-3.5 text-emerald-400" />
+                      <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                        <h6 className="text-xs font-bold text-slate-900 font-mono flex items-center gap-1.5">
+                          <Key className="w-3.5 h-3.5 text-emerald-700" />
                           <span>Change Admin Password</span>
                         </h6>
                         <button
                           type="button"
                           disabled={isSendingReset}
                           onClick={() => void handleSendPasswordReset()}
-                          className="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 disabled:opacity-60"
+                          className="text-[11px] font-semibold text-indigo-700 hover:text-indigo-800 disabled:opacity-60"
                         >
                           {isSendingReset ? 'Sending…' : 'Send reset email'}
                         </button>
                       </div>
 
                       {pwdUpdateError && (
-                        <div className="p-2.5 rounded-lg bg-rose-950/60 border border-rose-500/40 text-rose-200 text-[11px]">
+                        <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px]">
                           {pwdUpdateError}
                         </div>
                       )}
                       {pwdUpdateSuccess && (
-                        <div className="p-2.5 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 text-[11px]">
+                        <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px]">
                           {pwdUpdateSuccess}
                         </div>
                       )}
 
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                           Current Password
                         </label>
                         <div className="relative">
@@ -2555,12 +2555,12 @@ export const AdminModal: React.FC = () => {
                             placeholder="Enter current password"
                             value={pwdCurrentPassword}
                             onChange={(e) => setPwdCurrentPassword(e.target.value)}
-                            className="w-full px-3 pr-9 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                            className="w-full px-3 pr-9 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:border-emerald-500 focus:outline-none"
                           />
                           <button
                             type="button"
                             onClick={() => setShowPwdCurrent((p) => !p)}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900"
                             aria-label={showPwdCurrent ? 'Hide current password' : 'Show current password'}
                           >
                             {showPwdCurrent ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -2569,7 +2569,7 @@ export const AdminModal: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                           New Password
                         </label>
                         <div className="relative">
@@ -2581,12 +2581,12 @@ export const AdminModal: React.FC = () => {
                             placeholder="Minimum 6 characters (8+ recommended)"
                             value={newAdminPassword}
                             onChange={(e) => setNewAdminPassword(e.target.value)}
-                            className="w-full px-3 pr-9 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                            className="w-full px-3 pr-9 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:border-emerald-500 focus:outline-none"
                           />
                           <button
                             type="button"
                             onClick={() => setShowPwdNew((p) => !p)}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900"
                             aria-label={showPwdNew ? 'Hide new password' : 'Show new password'}
                           >
                             {showPwdNew ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -2595,7 +2595,7 @@ export const AdminModal: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                           Confirm New Password
                         </label>
                         <div className="relative">
@@ -2607,12 +2607,12 @@ export const AdminModal: React.FC = () => {
                             placeholder="Re-enter new password"
                             value={confirmNewAdminPassword}
                             onChange={(e) => setConfirmNewAdminPassword(e.target.value)}
-                            className="w-full px-3 pr-9 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-emerald-500 focus:outline-none"
+                            className="w-full px-3 pr-9 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:border-emerald-500 focus:outline-none"
                           />
                           <button
                             type="button"
                             onClick={() => setShowPwdConfirm((p) => !p)}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900"
                             aria-label={showPwdConfirm ? 'Hide confirm password' : 'Show confirm password'}
                           >
                             {showPwdConfirm ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -2623,7 +2623,7 @@ export const AdminModal: React.FC = () => {
                       <button
                         type="submit"
                         disabled={isUpdatingPassword}
-                        className="w-full px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-1.5"
+                        className="w-full px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-xs transition flex items-center justify-center gap-1.5"
                       >
                         <Lock className="w-3.5 h-3.5" />
                         <span>{isUpdatingPassword ? 'Updating Password…' : 'Update Admin Password'}</span>
@@ -2634,11 +2634,11 @@ export const AdminModal: React.FC = () => {
               </div>
 
               {/* Data Portability & Reset Section */}
-              <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
-                <h5 className="text-sm font-bold text-white font-mono">
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                <h5 className="text-sm font-bold text-slate-900 font-mono">
                   Cloud Storage &amp; Data Portability
                 </h5>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-600">
                   Push all portfolio sections and background photos to Firestore, export a JSON backup, import a snapshot, or reset to defaults.
                 </p>
 
@@ -2647,7 +2647,7 @@ export const AdminModal: React.FC = () => {
                     type="button"
                     disabled={isSyncingCloud}
                     onClick={() => void syncAllToCloud()}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-xs font-semibold transition"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-semibold transition"
                   >
                     <Database className="w-3.5 h-3.5" />
                     <span>{isSyncingCloud ? 'Syncing to Cloud…' : 'Sync All to Firestore'}</span>
@@ -2655,17 +2655,17 @@ export const AdminModal: React.FC = () => {
 
                   <button
                     onClick={exportBackup}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-850 text-slate-200 border border-slate-700 text-xs font-semibold transition"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold transition"
                   >
-                    <Download className="w-3.5 h-3.5 text-indigo-400" />
+                    <Download className="w-3.5 h-3.5 text-indigo-700" />
                     <span>Export Data (JSON)</span>
                   </button>
 
                   <button
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-850 text-slate-200 border border-slate-700 text-xs font-semibold transition"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold transition"
                   >
-                    <Upload className="w-3.5 h-3.5 text-cyan-400" />
+                    <Upload className="w-3.5 h-3.5 text-sky-700" />
                     <span>Import JSON Backup</span>
                   </button>
                   <input
@@ -2682,7 +2682,7 @@ export const AdminModal: React.FC = () => {
                         resetToDefaults();
                       }
                     }}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-950/40 hover:bg-rose-900/40 text-rose-300 border border-rose-500/30 text-xs font-semibold transition ml-auto"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition ml-auto"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Reset to Defaults</span>
@@ -2697,11 +2697,11 @@ export const AdminModal: React.FC = () => {
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h4 className="text-base font-bold text-white font-mono flex items-center gap-2">
-                    <Menu className="w-4 h-4 text-indigo-400" />
+                  <h4 className="text-base font-bold text-slate-900 font-mono flex items-center gap-2">
+                    <Menu className="w-4 h-4 text-indigo-700" />
                     <span>Menu Bar Navigation Tabs</span>
                   </h4>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-600">
                     Customize navigation tabs, labels, target links, ordering, and visibility.
                   </p>
                 </div>
@@ -2713,7 +2713,7 @@ export const AdminModal: React.FC = () => {
                       showToast('Reset menu tabs to defaults.', 'info');
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 hover:bg-slate-850 text-slate-300 text-xs font-semibold transition shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition shrink-0"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset Default Tabs</span>
@@ -2721,14 +2721,14 @@ export const AdminModal: React.FC = () => {
               </div>
 
               {/* Add New Tab Card */}
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                <div className="text-xs font-bold text-slate-300 font-mono flex items-center gap-1.5">
-                  <Plus className="w-3.5 h-3.5 text-indigo-400" />
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div className="text-xs font-bold text-slate-700 font-mono flex items-center gap-1.5">
+                  <Plus className="w-3.5 h-3.5 text-indigo-700" />
                   <span>Add New Menu Tab</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                   <div className="sm:col-span-5">
-                    <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       Tab Display Label
                     </label>
                     <input
@@ -2736,11 +2736,11 @@ export const AdminModal: React.FC = () => {
                       value={newTabName}
                       onChange={(e) => setNewTabName(e.target.value)}
                       placeholder="e.g. Certifications, Research, Publications"
-                      className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500 font-medium"
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-indigo-500 font-medium"
                     />
                   </div>
                   <div className="sm:col-span-5">
-                    <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       Target Link / Anchor URL
                     </label>
                     <input
@@ -2748,7 +2748,7 @@ export const AdminModal: React.FC = () => {
                       value={newTabHref}
                       onChange={(e) => setNewTabHref(e.target.value)}
                       placeholder="e.g. #certifications or https://..."
-                      className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500 font-mono"
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-indigo-500 font-mono"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -2769,7 +2769,7 @@ export const AdminModal: React.FC = () => {
                         setNewTabHref('');
                         showToast('New menu tab added to navbar!', 'success');
                       }}
-                      className="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition flex items-center justify-center gap-1.5 shadow-sm"
+                      className="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition flex items-center justify-center gap-1.5 shadow-sm"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Tab</span>
@@ -2780,14 +2780,14 @@ export const AdminModal: React.FC = () => {
 
               {/* List of Current Menu Tabs */}
               <div className="space-y-2">
-                <div className="text-xs font-bold text-slate-400 font-mono uppercase tracking-wider px-1">
+                <div className="text-xs font-bold text-slate-600 font-mono uppercase tracking-wider px-1">
                   Active Menu Tabs ({navbarTabs.length})
                 </div>
                 <div className="space-y-2">
                   {navbarTabs.map((tab, idx) => (
                     <div
                       key={tab.id}
-                      className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-slate-700 transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+                      className="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
                     >
                       {/* Left: Reorder & Name */}
                       <div className="flex items-center gap-2 flex-1 w-full sm:w-auto">
@@ -2802,7 +2802,7 @@ export const AdminModal: React.FC = () => {
                                 reorderNavbarTabs(newIds);
                               }
                             }}
-                            className="p-1 rounded text-slate-400 hover:text-white disabled:opacity-25 hover:bg-slate-800"
+                            className="p-1 rounded text-slate-600 hover:text-slate-900 disabled:opacity-25 hover:bg-slate-200"
                             title="Move Up"
                           >
                             <ArrowUp className="w-3.5 h-3.5" />
@@ -2817,7 +2817,7 @@ export const AdminModal: React.FC = () => {
                                 reorderNavbarTabs(newIds);
                               }
                             }}
-                            className="p-1 rounded text-slate-400 hover:text-white disabled:opacity-25 hover:bg-slate-800"
+                            className="p-1 rounded text-slate-600 hover:text-slate-900 disabled:opacity-25 hover:bg-slate-200"
                             title="Move Down"
                           >
                             <ArrowDown className="w-3.5 h-3.5" />
@@ -2835,7 +2835,7 @@ export const AdminModal: React.FC = () => {
                               value={tab.name}
                               onChange={(e) => updateNavbarTab(tab.id, { name: e.target.value })}
                               placeholder="Tab Name"
-                              className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700/80 rounded-lg text-xs font-semibold text-white focus:outline-none focus:border-indigo-500"
+                              className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-900 focus:outline-none focus:border-indigo-500"
                             />
                           </div>
                           <div>
@@ -2844,7 +2844,7 @@ export const AdminModal: React.FC = () => {
                               value={tab.href}
                               onChange={(e) => updateNavbarTab(tab.id, { href: e.target.value })}
                               placeholder="#section or URL"
-                              className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700/80 rounded-lg text-xs font-mono text-slate-300 focus:outline-none focus:border-indigo-500"
+                              className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-700 focus:outline-none focus:border-indigo-500"
                             />
                           </div>
                         </div>
@@ -2863,19 +2863,19 @@ export const AdminModal: React.FC = () => {
                           }}
                           className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${
                             tab.visible !== false
-                              ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/30'
-                              : 'bg-slate-850 text-slate-400 border border-slate-700'
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : 'bg-slate-100 text-slate-600 border border-slate-300'
                           }`}
                           title="Toggle visibility in header navigation"
                         >
                           {tab.visible !== false ? (
                             <>
-                              <Eye className="w-3.5 h-3.5 text-emerald-400" />
+                              <Eye className="w-3.5 h-3.5 text-emerald-700" />
                               <span>Visible</span>
                             </>
                           ) : (
                             <>
-                              <EyeOff className="w-3.5 h-3.5 text-slate-400" />
+                              <EyeOff className="w-3.5 h-3.5 text-slate-600" />
                               <span>Hidden</span>
                             </>
                           )}
@@ -2889,7 +2889,7 @@ export const AdminModal: React.FC = () => {
                               showToast(`Deleted tab "${tab.name}".`, 'info');
                             }
                           }}
-                          className="p-1.5 text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 border border-rose-500/20 rounded-lg transition"
+                          className="p-1.5 text-rose-700 hover:text-rose-800 hover:bg-rose-50 border border-rose-200 rounded-lg transition"
                           title="Delete tab"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -2926,11 +2926,11 @@ export const AdminModal: React.FC = () => {
               <div className="space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <h4 className="text-base font-bold text-white font-mono flex items-center gap-2">
-                      <Palette className="w-4 h-4 text-cyan-400" />
+                    <h4 className="text-base font-bold text-slate-900 font-mono flex items-center gap-2">
+                      <Palette className="w-4 h-4 text-sky-700" />
                       <span>Section Background Photos (Manual Customizer)</span>
                     </h4>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-600">
                       Choose or upload high-resolution background photos for each menu bar section with contrast & blur tuning.
                     </p>
                   </div>
@@ -2942,7 +2942,7 @@ export const AdminModal: React.FC = () => {
                         showToast('Reset all section backgrounds.', 'info');
                       }
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 hover:bg-slate-850 text-slate-300 text-xs font-semibold transition shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition shrink-0"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Reset All Backgrounds</span>
@@ -2961,8 +2961,8 @@ export const AdminModal: React.FC = () => {
                         onClick={() => setSelectedBgSection(sec.id)}
                         className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${
                           isSelected
-                            ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
-                            : 'bg-slate-950 text-slate-400 border border-slate-800 hover:text-white hover:bg-slate-850'
+                            ? 'bg-sky-50 text-sky-700 border border-sky-200 shadow-sm'
+                            : 'bg-slate-50 text-slate-600 border border-slate-200 hover:text-slate-900 hover:bg-slate-100'
                         }`}
                       >
                         <span>{sec.label}</span>
@@ -2975,13 +2975,13 @@ export const AdminModal: React.FC = () => {
                 </div>
 
                 {/* Active Section Preview Card */}
-                <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
+                <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <div className="text-xs font-mono text-cyan-400 uppercase tracking-wider font-semibold">
-                        Customizing Section: <span className="text-white capitalize">{selectedBgSection}</span>
+                      <div className="text-xs font-mono text-sky-700 uppercase tracking-wider font-semibold">
+                        Customizing Section: <span className="text-slate-900 capitalize">{selectedBgSection}</span>
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">
+                      <div className="text-[11px] text-slate-600 mt-0.5">
                         {currentBg.imageUrl ? 'Custom background photo applied' : 'Using default dark theme pattern'}
                       </div>
                     </div>
@@ -2994,7 +2994,7 @@ export const AdminModal: React.FC = () => {
                             resetSectionBackground(selectedBgSection);
                             showToast(`Removed custom photo from ${selectedBgSection}`, 'info');
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-950/40 hover:bg-rose-900/40 text-rose-300 border border-rose-500/25 text-xs transition"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs transition"
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>Remove Photo</span>
@@ -3016,7 +3016,7 @@ export const AdminModal: React.FC = () => {
                           });
                           showToast('Applied this background photo to ALL sections!', 'success');
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 text-xs font-semibold transition"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition"
                       >
                         <Layers className="w-3 h-3" />
                         <span>Apply to All Sections</span>
@@ -3025,7 +3025,7 @@ export const AdminModal: React.FC = () => {
                   </div>
 
                   {/* Live Photo Preview Window */}
-                  <div className="relative h-44 rounded-xl overflow-hidden border border-slate-800 bg-slate-900 flex items-center justify-center">
+                  <div className="relative h-44 rounded-xl overflow-hidden border border-slate-200 bg-white flex items-center justify-center">
                     {currentBg.imageUrl ? (
                       <>
                         <div
@@ -3051,24 +3051,24 @@ export const AdminModal: React.FC = () => {
                     )}
 
                     <div className="relative z-10 text-center px-4">
-                      <div className="font-mono font-bold text-white text-sm">
+                      <div className="font-mono font-bold text-slate-900 text-sm">
                         {selectedBgSection.toUpperCase()} PREVIEW
                       </div>
-                      <div className="text-xs text-slate-300 mt-1">
+                      <div className="text-xs text-slate-700 mt-1">
                         High-contrast text preview with dark veil ({currentBg.overlayOpacity ?? 85}%)
                       </div>
                     </div>
                   </div>
 
                   {/* Visual Tuning Controls (Contrast & Blur) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-800/80">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200">
                     <div>
                       <div className="flex items-center justify-between text-xs font-mono mb-1">
-                        <span className="text-slate-300 font-semibold flex items-center gap-1.5">
-                          <Sliders className="w-3.5 h-3.5 text-cyan-400" />
+                        <span className="text-slate-700 font-semibold flex items-center gap-1.5">
+                          <Sliders className="w-3.5 h-3.5 text-sky-700" />
                           <span>Dark Contrast Overlay</span>
                         </span>
-                        <span className="text-cyan-400 font-bold">{currentBg.overlayOpacity ?? 85}%</span>
+                        <span className="text-sky-700 font-bold">{currentBg.overlayOpacity ?? 85}%</span>
                       </div>
                       <input
                         type="range"
@@ -3092,11 +3092,11 @@ export const AdminModal: React.FC = () => {
 
                     <div>
                       <div className="flex items-center justify-between text-xs font-mono mb-1">
-                        <span className="text-slate-300 font-semibold flex items-center gap-1.5">
-                          <Sliders className="w-3.5 h-3.5 text-indigo-400" />
+                        <span className="text-slate-700 font-semibold flex items-center gap-1.5">
+                          <Sliders className="w-3.5 h-3.5 text-indigo-700" />
                           <span>Background Soft Blur</span>
                         </span>
-                        <span className="text-indigo-400 font-bold">{currentBg.blur ?? 0}px</span>
+                        <span className="text-indigo-700 font-bold">{currentBg.blur ?? 0}px</span>
                       </div>
                       <input
                         type="range"
@@ -3123,21 +3123,21 @@ export const AdminModal: React.FC = () => {
                 {/* Upload & Choose Options */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Option A: Manual File Upload from Computer */}
-                  <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                    <div className="text-xs font-bold text-white font-mono flex items-center gap-1.5">
-                      <Upload className="w-3.5 h-3.5 text-emerald-400" />
+                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div className="text-xs font-bold text-slate-900 font-mono flex items-center gap-1.5">
+                      <Upload className="w-3.5 h-3.5 text-emerald-700" />
                       <span>Option 1: Upload Photo from Device</span>
                     </div>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-600">
                       Select any high-resolution wallpaper or architecture screenshot from your computer.
                     </p>
 
                     <button
                       type="button"
                       onClick={() => bgFileInputRef.current?.click()}
-                      className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-850 border border-slate-700 text-xs font-semibold text-white flex items-center justify-center gap-2 transition shadow-sm group"
+                      className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-900 flex items-center justify-center gap-2 transition shadow-sm group"
                     >
-                      <Upload className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition" />
+                      <Upload className="w-4 h-4 text-emerald-700 group-hover:scale-110 transition" />
                       <span>Choose Photo File (PNG, JPG, WEBP)</span>
                     </button>
                     <input
@@ -3150,12 +3150,12 @@ export const AdminModal: React.FC = () => {
                   </div>
 
                   {/* Option B: Enter Custom Photo URL */}
-                  <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                    <div className="text-xs font-bold text-white font-mono flex items-center gap-1.5">
-                      <ImageIcon className="w-3.5 h-3.5 text-indigo-400" />
+                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div className="text-xs font-bold text-slate-900 font-mono flex items-center gap-1.5">
+                      <ImageIcon className="w-3.5 h-3.5 text-indigo-700" />
                       <span>Option 2: Enter Image URL</span>
                     </div>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-600">
                       Paste a direct image link from Unsplash, Cloud storage, or your CDN.
                     </p>
 
@@ -3165,7 +3165,7 @@ export const AdminModal: React.FC = () => {
                         value={bgCustomUrlInput}
                         onChange={(e) => setBgCustomUrlInput(e.target.value)}
                         placeholder="https://images.unsplash.com/..."
-                        className="flex-1 px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500 font-mono"
+                        className="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-indigo-500 font-mono"
                       />
                       <button
                         type="button"
@@ -3178,7 +3178,7 @@ export const AdminModal: React.FC = () => {
                           setBgCustomUrlInput('');
                           showToast(`Applied custom photo URL to ${selectedBgSection}`, 'success');
                         }}
-                        className="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold transition shrink-0"
+                        className="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold transition shrink-0"
                       >
                         Apply
                       </button>
@@ -3187,13 +3187,13 @@ export const AdminModal: React.FC = () => {
                 </div>
 
                 {/* Option C: Curated Tech Presets */}
-                <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                  <div className="text-xs font-bold text-white font-mono flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                  <div className="text-xs font-bold text-slate-900 font-mono flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-700" />
                     <span>Option 3: Curated Tech & Datacenter Presets</span>
                   </div>
-                  <p className="text-xs text-slate-400">
-                    Click any curated photo preset to apply instantly to the <strong className="text-white capitalize">{selectedBgSection}</strong> section:
+                  <p className="text-xs text-slate-600">
+                    Click any curated photo preset to apply instantly to the <strong className="text-slate-900 capitalize">{selectedBgSection}</strong> section:
                   </p>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 pt-1">
@@ -3212,11 +3212,11 @@ export const AdminModal: React.FC = () => {
                           }}
                           className={`relative rounded-xl overflow-hidden border text-left group transition flex flex-col ${
                             isActive
-                              ? 'border-cyan-400 ring-2 ring-cyan-400/30'
-                              : 'border-slate-800 hover:border-slate-600'
+                              ? 'border-sky-500 ring-2 ring-sky-500/30'
+                              : 'border-slate-200 hover:border-slate-400'
                           }`}
                         >
-                          <div className="h-20 w-full overflow-hidden bg-slate-900 relative">
+                          <div className="h-20 w-full overflow-hidden bg-white relative">
                             <img
                               src={preset.preview}
                               alt={preset.name}
@@ -3224,16 +3224,16 @@ export const AdminModal: React.FC = () => {
                               loading="lazy"
                             />
                             {isActive && (
-                              <div className="absolute top-1 right-1 p-0.5 bg-cyan-500 text-slate-950 rounded-full">
+                              <div className="absolute top-1 right-1 p-0.5 bg-sky-600 text-white rounded-full">
                                 <Check className="w-3 h-3" />
                               </div>
                             )}
                           </div>
-                          <div className="p-2 bg-slate-900/90 flex-1">
-                            <div className="text-[11px] font-semibold text-white truncate leading-tight">
+                          <div className="p-2 bg-white/95 flex-1">
+                            <div className="text-[11px] font-semibold text-slate-900 truncate leading-tight">
                               {preset.name}
                             </div>
-                            <div className="text-[10px] text-slate-400 truncate mt-0.5 font-mono">
+                            <div className="text-[10px] text-slate-600 truncate mt-0.5 font-mono">
                               {preset.category}
                             </div>
                           </div>

@@ -29,11 +29,9 @@ export const QuickEditModal: React.FC = () => {
   } = usePortfolio();
 
   const [formData, setFormData] = useState<any>({});
-  const [contactEditTab, setContactEditTab] = useState<'general' | 'whatsapp'>('general');
 
   useEffect(() => {
     if (!quickEditTarget || !isLoggedIn) return;
-    setContactEditTab('general');
 
     if (quickEditTarget.type === 'sectionBackground' || quickEditTarget.type === 'navbarTabs') {
       openBackgroundModal(quickEditTarget.id || 'overview');
@@ -450,125 +448,85 @@ export const QuickEditModal: React.FC = () => {
           )}
 
           {quickEditTarget.type === 'contact' && (
-            <div className="space-y-4">
-              {/* Contact Edit Tabs */}
-              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950 border border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setContactEditTab('general')}
-                  className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition ${
-                    contactEditTab === 'general'
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-900'
-                  }`}
-                >
-                  <Mail className="w-3.5 h-3.5" />
-                  <span>Contact Info</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setContactEditTab('whatsapp')}
-                  className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition ${
-                    contactEditTab === 'whatsapp'
-                      ? 'bg-emerald-600 text-white shadow-sm'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-900'
-                  }`}
-                >
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  <span>WhatsApp</span>
-                </button>
+            <div className="space-y-3">
+              <div>
+                <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-300 mb-1">
+                  <Mail className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Gmail / Email</span>
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={formData.email || ''}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500 focus:outline-none"
+                />
               </div>
-
-              {contactEditTab === 'general' ? (
-                <div className="space-y-3">
-                  <div>
-                    <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-300 mb-1">
-                      <Mail className="w-3.5 h-3.5 text-cyan-400" />
-                      <span>Gmail / Email</span>
-                    </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-300 mb-1">
+                    <Phone className="w-3.5 h-3.5 text-cyan-400" />
+                    <span>Mobile Number</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.phone || ''}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-300 mb-1">
+                    <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>WhatsApp Number</span>
+                  </label>
+                  <div className="flex items-center gap-1.5">
                     <input
-                      type="email"
-                      required
-                      value={formData.email || ''}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500 focus:outline-none"
+                      type="tel"
+                      placeholder="+91 9290105665"
+                      value={formData.whatsapp || ''}
+                      onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
+                      className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-emerald-500 focus:outline-none"
                     />
-                  </div>
-                  <div>
-                    <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-300 mb-1">
-                      <Phone className="w-3.5 h-3.5 text-cyan-400" />
-                      <span>Mobile Number</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.phone || ''}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-300 mb-1">
-                      <Linkedin className="w-3.5 h-3.5 text-sky-400" />
-                      <span>LinkedIn URL</span>
-                    </label>
-                    <input
-                      type="url"
-                      value={formData.linkedinUrl || ''}
-                      onChange={(e) => setFormData({ ...formData, linkedinUrl: e.target.value })}
-                      className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-300 mb-1">
-                      <Github className="w-3.5 h-3.5 text-slate-200" />
-                      <span>GitHub URL</span>
-                    </label>
-                    <input
-                      type="url"
-                      value={formData.githubUrl || ''}
-                      onChange={(e) => setFormData({ ...formData, githubUrl: e.target.value })}
-                      className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500 focus:outline-none"
-                    />
+                    {formData.whatsapp && (
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, whatsapp: '' })}
+                        className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 hover:text-rose-400 hover:border-rose-500/40 transition shrink-0"
+                        title="Clear WhatsApp number"
+                        aria-label="Clear WhatsApp number"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
-              ) : (
-                <div className="p-4 rounded-xl bg-slate-950 border border-emerald-500/30 space-y-3">
-                  <div className="flex items-center gap-2 text-emerald-400">
-                    <MessageCircle className="w-4 h-4 shrink-0" />
-                    <span className="text-xs font-bold">WhatsApp Contact Number</span>
-                  </div>
-                  <div>
-                    <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-300 mb-1">
-                      <Phone className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>WhatsApp Number</span>
-                    </label>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="tel"
-                        placeholder="+91 9290105665"
-                        value={formData.whatsapp || ''}
-                        onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                        className="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs focus:border-emerald-500 focus:outline-none"
-                      />
-                      {formData.whatsapp && (
-                        <button
-                          type="button"
-                          onClick={() => setFormData({ ...formData, whatsapp: '' })}
-                          className="p-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-rose-400 hover:border-rose-500/40 transition"
-                          title="Clear WhatsApp number"
-                          aria-label="Clear WhatsApp number"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-slate-500 mt-1.5">
-                      Include country code (e.g. +91 9290105665). WhatsApp is currently hidden from the public portfolio contact section.
-                    </p>
-                  </div>
-                </div>
-              )}
+              </div>
+              <div>
+                <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-300 mb-1">
+                  <Linkedin className="w-3.5 h-3.5 text-sky-400" />
+                  <span>LinkedIn URL</span>
+                </label>
+                <input
+                  type="url"
+                  value={formData.linkedinUrl || ''}
+                  onChange={(e) => setFormData({ ...formData, linkedinUrl: e.target.value })}
+                  className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-300 mb-1">
+                  <Github className="w-3.5 h-3.5 text-slate-200" />
+                  <span>GitHub URL</span>
+                </label>
+                <input
+                  type="url"
+                  value={formData.githubUrl || ''}
+                  onChange={(e) => setFormData({ ...formData, githubUrl: e.target.value })}
+                  className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
             </div>
           )}
 
