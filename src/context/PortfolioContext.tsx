@@ -105,6 +105,7 @@ export type AdminTabType =
   | 'profile'
   | 'backgrounds'
   | 'navbar'
+  | 'logo'
   | 'drive'
   | 'gmail';
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
+import { FOOTER_LOGO_ID } from './LogoTab';
 import { openDocument } from '../utils/openDocument';
 import {
   Mail,
@@ -12,7 +13,8 @@ import {
 } from 'lucide-react';
 
 export const Footer: React.FC = () => {
-  const { profile } = usePortfolio();
+  const { profile, sectionBackgrounds } = usePortfolio();
+  const footerLogoUrl = sectionBackgrounds[FOOTER_LOGO_ID]?.imageUrl?.trim() || '';
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -26,15 +28,27 @@ export const Footer: React.FC = () => {
           {/* Brand & Stack Info */}
           <div className="md:col-span-5 space-y-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center font-mono font-bold text-white shadow-md">
-                VC
-              </div>
+              {footerLogoUrl ? (
+                <img
+                  src={footerLogoUrl}
+                  alt={profile.name}
+                  className="h-9 w-auto max-w-[140px] object-contain rounded-lg"
+                />
+              ) : (
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center font-mono font-bold text-white shadow-md">
+                  VC
+                </div>
+              )}
               <span className="font-bold text-base text-slate-900">
                 {profile.name}
               </span>
             </div>
             <p className="text-slate-600 leading-relaxed max-w-sm">
-              Full Stack Developer & Network Engineer with proven skills across Angular, Java Spring Boot, MySQL, and Cisco routing & security. Certified in Java Full Stack (Edu Bridge / Capgemini) and CCNA (Zoom Technologies).
+              {profile.headline &&
+              profile.headline !==
+                'Networking Engineer specializing in Routing, Switching, TCP/IP, and Cisco Security • Full Stack Java & Angular Developer'
+                ? profile.headline
+                : 'Full Stack Developer & Network Engineer with proven skills across Angular, Java Spring Boot, MySQL, and Cisco routing & security. Certified in Java Full Stack (Edu Bridge / Capgemini) and CCNA (Zoom Technologies).'}
             </p>
             <div className="pt-1 flex items-center gap-2 font-mono text-[11px] text-indigo-600">
               <MapPin className="w-3.5 h-3.5 shrink-0" />

@@ -4,7 +4,7 @@ import passportPhoto from '../assets/images/vishnu_passport_photo_1797683698756.
 export const initialProfile: Profile = {
   name: "VISHNU VARDHAN CHINTALA",
   title: "Networking Engineer & Full Stack Developer",
-  headline: "Networking Engineer specializing in Routing, Switching, TCP/IP, and Cisco Security • Full Stack Java & Angular Developer",
+  headline: "Full Stack Developer & Network Engineer with proven skills across Angular, Java Spring Boot, MySQL, and Cisco routing & security. Certified in Java Full Stack (Edu Bridge / Capgemini) and CCNA (Zoom Technologies).",
   bio: "Motivated and hardworking Networking Engineer specializing in routing, switching, TCP/IP, and LAN/WAN infrastructure. Proven ability to troubleshoot complex network environments and implement secure VPN solutions to optimize system performance. Certified in Java Full Stack Development, Cisco CCNA R&D, and modern web application engineering.",
   email: "chvishnuvardhan371@gmail.com",
   phone: "+91 9290105665",

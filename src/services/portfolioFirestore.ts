@@ -184,6 +184,10 @@ const DEFAULT_SECTION_IDS = [
   'certifications',
   'education',
   'contact',
+  'navbar-logo',
+  'footer-logo',
+  'site-favicon',
+  'admin-logo',
 ];
 
 export const fetchPublicPortfolioFromCloud = async (): Promise<CloudPortfolioData> => {

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
+import { DEFAULT_LOGO_URL, LOGO_SECTION_ID } from './LogoTab';
 import {
   Lock,
   Shield,
@@ -26,8 +27,11 @@ export const Navbar: React.FC = () => {
     loginWithEmail,
     resetPassword,
     navbarTabs,
+    sectionBackgrounds,
     openBackgroundModal
   } = usePortfolio();
+
+  const logoUrl = sectionBackgrounds[LOGO_SECTION_ID]?.imageUrl?.trim() || DEFAULT_LOGO_URL;
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loginEmail, setLoginEmail] = useState('');
@@ -100,9 +104,12 @@ export const Navbar: React.FC = () => {
           <div className="flex items-center gap-3">
             <a href="#overview" className="flex items-center gap-2.5 group shrink-0">
               <img
-                src="/assets/aistudio/502223976-designstyle-winter-l_4ee824af.png"
+                src={logoUrl}
                 alt="Vishnu"
-                className="h-10 w-auto object-contain group-hover:scale-105 transition"
+                onError={(e) => {
+                  e.currentTarget.src = DEFAULT_LOGO_URL;
+                }}
+                className="h-10 w-auto max-w-[180px] object-contain group-hover:scale-105 transition"
               />
               <span className="font-semibold text-slate-800 group-hover:text-slate-950 transition tracking-tight">
                 Portfolio
