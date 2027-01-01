@@ -227,6 +227,8 @@ interface PortfolioContextType {
 
 const STORAGE_KEY = 'vishnu_portfolio_v5_cache';
 const BROADCAST_CHANNEL = 'vishnu_portfolio_sync';
+const AUTO_LOGOUT_MS = 15 * 60 * 1000;
+const LOGIN_TIMESTAMP_KEY = 'portfolio_owner_login_ts';
 
 const defaultState: PortfolioState = {
   profile: initialProfile,
@@ -488,6 +490,11 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
         clearWorkspaceSession();
+        try {
+          localStorage.removeItem(LOGIN_TIMESTAMP_KEY);
+        } catch {
+          /* ignore */
+        }
         setIsLoggedIn(false);
         setLiveEditMode(false);
         setIsAuthReady(true);
@@ -496,8 +503,27 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
 
       try {
         const admin = await checkIsAdminUser(user);
-        setIsLoggedIn(admin);
         if (admin) {
+          const now = Date.now();
+          let loginTs = now;
+          try {
+            const stored = localStorage.getItem(LOGIN_TIMESTAMP_KEY);
+            const parsed = stored ? Number(stored) : NaN;
+            if (Number.isFinite(parsed) && parsed > 0) {
+              loginTs = parsed;
+            } else {
+              localStorage.setItem(LOGIN_TIMESTAMP_KEY, String(now));
+            }
+          } catch {
+            loginTs = now;
+          }
+
+          if (now - loginTs >= AUTO_LOGOUT_MS) {
+            await performLogout('Session expired after 15 minutes. Please sign in again.');
+            return;
+          }
+
+          setIsLoggedIn(true);
           setUserEmail(user.email || OWNER_ADMIN_EMAIL);
           setLiveEditMode(true);
           try {
@@ -517,6 +543,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
             console.warn('Admin metadata fetch skipped:', err);
           }
         } else {
+          setIsLoggedIn(false);
           setLiveEditMode(false);
         }
       } catch (err) {
@@ -533,6 +560,52 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
       Object.values(bgSaveTimersRef.current).forEach((t) => clearTimeout(t));
     };
   }, []);
+
+  // Auto logout 15 minutes after owner login (handles active tab and backgrounded tabs)
+  useEffect(() => {
+    if (!isLoggedIn) return;
+
+    const getLoginTimestamp = (): number => {
+      try {
+        const stored = localStorage.getItem(LOGIN_TIMESTAMP_KEY);
+        const parsed = stored ? Number(stored) : NaN;
+        if (Number.isFinite(parsed) && parsed > 0) return parsed;
+        const now = Date.now();
+        localStorage.setItem(LOGIN_TIMESTAMP_KEY, String(now));
+        return now;
+      } catch {
+        return Date.now();
+      }
+    };
+
+    const elapsed = Date.now() - getLoginTimestamp();
+    const remaining = AUTO_LOGOUT_MS - elapsed;
+
+    if (remaining <= 0) {
+      void performLogout('Session expired after 15 minutes. Please sign in again.');
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      void performLogout('Session expired after 15 minutes. Please sign in again.');
+    }, remaining);
+
+    const handleVisibilityCheck = () => {
+      if (document.visibilityState === 'visible') {
+        const currentElapsed = Date.now() - getLoginTimestamp();
+        if (currentElapsed >= AUTO_LOGOUT_MS) {
+          void performLogout('Session expired after 15 minutes. Please sign in again.');
+        }
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityCheck);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      document.removeEventListener('visibilitychange', handleVisibilityCheck);
+    };
+  }, [isLoggedIn]);
 
   // Live cross-tab sync
   useEffect(() => {
@@ -679,6 +752,11 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
         return { ok: false, error: msg };
       }
 
+      try {
+        localStorage.setItem(LOGIN_TIMESTAMP_KEY, String(Date.now()));
+      } catch {
+        /* ignore */
+      }
       setIsLoggedIn(true);
       setUserEmail(cred.user.email || OWNER_ADMIN_EMAIL);
       setLiveEditMode(true);
@@ -811,8 +889,13 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
     }
   };
 
-  const logout = async () => {
+  const performLogout = async (message: string = 'Signed out of admin dashboard') => {
     clearWorkspaceSession();
+    try {
+      localStorage.removeItem(LOGIN_TIMESTAMP_KEY);
+    } catch {
+      /* ignore */
+    }
     try {
       await signOut(auth);
     } catch (err) {
@@ -823,7 +906,11 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
     setIsAdminModalOpen(false);
     setIsBackgroundModalOpenState(false);
     setQuickEditTargetState(null);
-    showToast('Signed out of admin dashboard', 'info');
+    showToast(message, 'info');
+  };
+
+  const logout = async () => {
+    await performLogout('Signed out of admin dashboard');
   };
 
   const toggleLiveEdit = () => {
